@@ -1,1971 +1,907 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Study Machine — Complete Offline App &amp; Saved Sets</title>
-<style>
-
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Study Machine</title>
+  <style>
     :root {
-      --bg: #F3F6FA;
-      --card: #FFFFFF;
-      --muted: #EEF2F7;
-      --border: #D4DCE6;
-      --border-strong: #B4C2D4;
-      --fg: #0F243E;
-      --fg-muted: #465870;
-      --primary: #1B365D;
-      --primary-fg: #FFFFFF;
+      --navy: #0F243E;
+      --navy-light: #1B365D;
       --gold: #C59B27;
-      --gold-light: #D4AF37;
-      --gold-bg: #FBF6E8;
-      --gold-border: #E5C86B;
-      --success: #1E4D3B;
-      --success-bg: #E7F2ED;
-      --error: #dc2626;
-      --error-bg: #fee2e2;
+      --gold-light: #E2BE53;
+      --green: #1E4D3B;
+      --bg: #F4F6F9;
+      --card: #FFFFFF;
+      --text: #1A2433;
+      --muted: #5A677A;
+      --border: #DCE2EC;
+      --danger: #C0392B;
     }
-    * { box-sizing: border-box; }
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      margin: 0;
-      padding: 16px;
-      background: var(--bg);
-      color: var(--fg);
-      line-height: 1.4;
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--navy-light));
+      color: #fff; padding: 14px 20px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 10px;
+      border-bottom: 4px solid var(--gold);
     }
-    .app-shell {
-      width: 100%;
-      max-width: 960px;
-      margin: 0 auto;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-top: 4px solid var(--gold);
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 2px 8px rgba(15, 36, 62, 0.08);
+    .brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .brand-badge {
+      background: var(--gold); color: var(--navy); font-weight: 900;
+      padding: 6px 10px; border-radius: 8px; letter-spacing: 0.5px;
     }
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 14px 20px;
-      border-bottom: 2px solid var(--gold);
-      background: #0F243E;
-      color: #FFFFFF;
+    .brand h1 { margin: 0; font-size: 1.35rem; }
+    .nav-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    button {
+      border: none; border-radius: 8px; padding: 9px 14px; font-weight: 600;
+      cursor: pointer; transition: 0.15s; font-size: 0.92rem;
     }
-    .topbar-left, .topbar-right {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
+    button:hover { opacity: 0.92; transform: translateY(-1px); }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-navy { background: var(--navy); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-outline { background: transparent; border: 1.5px solid var(--border); color: var(--text); }
+    .btn-header { background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.25); }
+    .wrap { max-width: 1020px; margin: 22px auto; padding: 0 16px; }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; margin-bottom: 18px; box-shadow: 0 4px 14px rgba(15,36,62,0.05);
     }
-    .brand {
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: #FFFFFF;
+    .hero {
+      background: linear-gradient(135deg, var(--navy), #163052);
+      color: #fff; border-radius: 16px; padding: 26px; margin-bottom: 20px;
+      border-left: 6px solid var(--gold);
     }
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 8px;
-      font-size: 12px;
-      font-weight: 500;
-      border-radius: 9999px;
-      border: 1px solid var(--border);
-      background: var(--muted);
-      color: var(--fg);
-    }
-    .topbar .badge {
-      background: #1B365D;
-      border-color: #35588A;
-      color: #FFFFFF;
-    }
-    .badge.primary {
-      background: var(--gold-bg);
-      border-color: var(--gold);
-      color: #0F243E;
-    }
-    .badge.success {
-      background: var(--success-bg);
-      border-color: #7DB8A0;
-      color: #1E4D3B;
-    }
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 7px 12px;
-      font-size: 13px;
-      font-weight: 500;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background: var(--card);
-      color: var(--fg);
-      cursor: pointer;
-      user-select: none;
-      transition: background 0.12s, border-color 0.12s;
-    }
-    .btn:hover { background: var(--muted); }
-    .topbar .btn {
-      background: #1B365D;
-      border-color: #35588A;
-      color: #FFFFFF;
-    }
-    .topbar .btn:hover { background: #26487A; }
-    .btn.primary {
-      background: #1B365D;
-      color: #FFFFFF;
-      border-color: #0F243E;
-    }
-    .btn.primary:hover { background: #0F243E; }
-    .btn.blue {
-      background: var(--gold);
-      color: #0F243E;
-      border-color: var(--gold);
-    }
-    .btn.blue:hover { background: var(--gold-light); }
-    .btn.good {
-      border-color: var(--success);
-      background: var(--success-bg);
-      color: #1E4D3B;
-    }
-    .btn.bad {
-      border-color: var(--error);
-      background: var(--error-bg);
-      color: #7f1d1d;
-    }
-    .btn.disabled {
-      opacity: 0.4;
-      pointer-events: none;
-    }
-    .btn.sm { padding: 5px 10px; font-size: 12px; }
-    .btn.lg { padding: 12px 18px; font-size: 15px; }
-    select, input[type="text"], textarea {
-      font-family: inherit;
-      font-size: 13px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border-strong);
-      background: var(--card);
-      color: var(--fg);
-      width: 100%;
-    }
-    select { width: auto; }
-    .topbar select {
-      background: #1B365D;
-      border-color: #35588A;
-      color: #FFFFFF;
-    }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 12px; }
-    .challenge-banner {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 20px;
-      background: var(--gold-bg);
-      border-bottom: 1px solid var(--gold-border);
-      font-size: 12px;
-    }
-    .section {
-      padding: 20px;
-      border-bottom: 1px solid var(--border);
-    }
-    .section:last-child { border-bottom: none; }
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .row-left {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-    .modes-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-      gap: 10px;
-      margin-top: 16px;
-    }
-    .mode-card {
-      padding: 12px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--card);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      text-align: left;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    .mode-card:hover {
-      border-color: var(--gold);
-      background: var(--gold-bg);
-    }
-    .mode-title {
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--fg);
-    }
-    .mode-meta {
-      font-size: 12px;
-      color: var(--fg-muted);
-    }
-    .sets-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
-    }
+    .hero h2 { margin: 0 0 8px; font-size: 1.65rem; }
+    .hero p { margin: 0 0 18px; color: #D7E1EE; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
     .set-card {
-      padding: 12px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
+      border: 2px solid var(--border); border-radius: 12px; padding: 14px;
+      background: #FAFBFD; display: flex; flex-direction: column; justify-content: space-between;
     }
-    .set-card.active {
-      border-color: var(--gold);
-      background: var(--gold-bg);
+    .set-card.active { border-color: var(--gold); background: #FFFDF5; }
+    .mode-tile {
+      border: 1.5px solid var(--border); border-radius: 12px; padding: 16px;
+      background: #fff; cursor: pointer;
     }
-    .flashcard-box {
-      min-height: 200px;
-      border: 1px solid var(--border-strong);
-      border-radius: 12px;
-      padding: 28px 20px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      cursor: pointer;
-      background: #F3F6FA;
-      user-select: none;
-      margin: 14px 0;
+    .mode-tile:hover { border-color: var(--navy); background: #F8FAFC; }
+    .mode-tile h3 { margin: 0 0 6px; color: var(--navy); font-size: 1.06rem; }
+    .mode-tile p { margin: 0; color: var(--muted); font-size: 0.88rem; }
+    input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 8px; font-size: 0.95rem; margin: 4px 0 10px;
     }
-    .flashcard-text {
-      font-size: 20px;
-      font-weight: 600;
-      margin-top: 10px;
+    .pill {
+      display: inline-block; padding: 3px 9px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 700; background: var(--gold); color: var(--navy);
     }
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      border-radius: 999px;
-      background: var(--muted);
-      overflow: hidden;
-      margin: 8px 0;
+    .flashcard {
+      min-height: 220px; display: flex; align-items: center; justify-content: center;
+      text-align: center; padding: 28px; font-size: 1.45rem; font-weight: 700;
+      background: #fff; border: 2px solid var(--navy); border-radius: 16px;
+      cursor: pointer; user-select: none; box-shadow: 0 8px 20px rgba(15,36,62,0.08);
     }
-    .progress-fill {
-      height: 100%;
-      background: var(--gold);
-      transition: width 0.2s;
+    .flashcard.flipped { background: var(--navy); color: #fff; border-color: var(--gold); }
+    .match-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+    .mtile {
+      padding: 14px; border: 2px solid var(--border); border-radius: 10px;
+      background: #fff; text-align: center; font-weight: 600; cursor: pointer; min-height: 74px;
+      display: flex; align-items: center; justify-content: center;
     }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 10px;
-    }
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-    }
-    .tile {
-      min-height: 64px;
-      padding: 10px;
-      border-radius: 10px;
-      border: 1px solid var(--border-strong);
-      background: var(--card);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      user-select: none;
-    }
-    .tile.selected {
-      background: var(--fg);
-      color: #ffffff;
-      border-color: var(--fg);
-    }
-    .tile.wrong {
-      background: var(--error-bg);
-      border-color: var(--error);
-      color: #7f1d1d;
-    }
-    .tile.matched {
-      opacity: 0.25;
-      pointer-events: none;
-    }
-    .battle-panel {
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border-strong);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .battle-panel.p1 {
-      border-color: var(--gold);
-      background: var(--gold-bg);
-    }
-    .battle-panel.p2 {
-      border-color: #7DB8A0;
-      background: var(--success-bg);
-    }
-    .battle-panel.locked {
-      opacity: 0.55;
-      border-color: var(--error);
-      background: var(--error-bg);
-    }
-    .panel-box {
-      padding: 16px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .label {
-      display: block;
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--fg-muted);
-      margin-bottom: 4px;
-    }
-    .gravity-stage {
-      width: 100%;
-      border-bottom: 1px solid var(--border);
-      background: #f8fafc;
-      position: relative;
-    }
-    .readout-bar {
-      display: flex;
-      justify-content: space-around;
-      padding: 10px 16px;
-      border-bottom: 1px solid var(--border);
-      text-align: center;
-    }
-    .muted { color: var(--fg-muted); font-size: 12px; }
-    .err-text { color: var(--error); font-size: 12px; font-weight: 600; }
-    .ok-text { color: var(--success); font-size: 12px; font-weight: 600; }
-    table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
-    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
-  
-</style>
+    .mtile.sel { border-color: var(--gold); background: #FFF8E1; }
+    .mtile.ok { border-color: var(--green); background: #E8F5E9; color: var(--green); pointer-events: none; opacity: 0.75; }
+    .mtile.bad { border-color: var(--danger); background: #FDEDEC; }
+    .hidden { display: none !important; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { padding: 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: #F0F4FA; color: var(--navy); }
+  </style>
 </head>
 <body>
-<div id="app"></div>
-<script>
-const APP_EMBED = {"sets":[{"id":"spanish-somos-3","title":"Spanish: ¡Cierra la puerta!","category":"Languages","cards":[{"id":"s1","term":"¿Quién?","definition":"Who?"},{"id":"s2","term":"¿Qué?","definition":"What?"},{"id":"s3","term":"¿Dónde?","definition":"Where?"},{"id":"s4","term":"¿Adónde?","definition":"To where?"},{"id":"s5","term":"¿Cuándo?","definition":"When?"},{"id":"s6","term":"¿Por qué?","definition":"Why?"},{"id":"s7","term":"¿Cómo?","definition":"How?"},{"id":"s8","term":"¿Qué hora es?","definition":"What time is it?"},{"id":"s9","term":"Son las ocho.","definition":"It is 8:00."},{"id":"s10","term":"Son las dos.","definition":"It is 2:00."},{"id":"s11","term":"Es la una.","definition":"It is 1:00."},{"id":"s12","term":"y media","definition":"Half-past (:30)"},{"id":"s13","term":"y cuarto","definition":"Quarter-past (:15)"},{"id":"s14","term":"el reloj","definition":"The clock / watch"},{"id":"s15","term":"tiene","definition":"He/she has"},{"id":"s16","term":"abre","definition":"He/she opens"},{"id":"s17","term":"cierra","definition":"He/she closes"},{"id":"s18","term":"toca","definition":"He/she knocks / plays"},{"id":"s19","term":"grita","definition":"He/she yells"},{"id":"s20","term":"hay","definition":"There is / there are"},{"id":"s21","term":"la puerta","definition":"The door"},{"id":"s22","term":"la casa","definition":"The house"},{"id":"s23","term":"el apartamento","definition":"The apartment"},{"id":"s24","term":"la llave / las llaves","definition":"The key / the keys"},{"id":"s25","term":"el pasillo","definition":"The hallway"},{"id":"s26","term":"nadie","definition":"No one / nobody"},{"id":"s27","term":"nunca","definition":"Never"},{"id":"s28","term":"siempre","definition":"Always"},{"id":"s29","term":"a veces","definition":"Sometimes"},{"id":"s30","term":"de repente","definition":"Suddenly"}]},{"id":"cell-biology","title":"Cell Organelles & Function","category":"Science","cards":[{"id":"b1","term":"Mitochondria","definition":"Generates cellular ATP via aerobic respiration"},{"id":"b2","term":"Ribosome","definition":"Synthesizes polypeptide chains from mRNA"},{"id":"b3","term":"Golgi Apparatus","definition":"Modifies, sorts, and packages proteins"},{"id":"b4","term":"Lysosome","definition":"Breaks down macromolecules with hydrolytic enzymes"},{"id":"b5","term":"Nucleus","definition":"Houses genomic DNA and controls gene expression"},{"id":"b6","term":"Chloroplast","definition":"Converts light energy into chemical glucose"},{"id":"b7","term":"Endoplasmic Reticulum","definition":"Folds proteins and synthesizes lipids"},{"id":"b8","term":"Plasma Membrane","definition":"Selectively permeable phospholipid bilayer"}]},{"id":"world-capitals","title":"World Capitals & Regions","category":"Geography","cards":[{"id":"g1","term":"Reykjavik","definition":"Capital of Iceland"},{"id":"g2","term":"Wellington","definition":"Capital of New Zealand"},{"id":"g3","term":"Ottawa","definition":"Capital of Canada"},{"id":"g4","term":"Canberra","definition":"Capital of Australia"},{"id":"g5","term":"Bern","definition":"De facto capital of Switzerland"},{"id":"g6","term":"Nairobi","definition":"Capital of Kenya"},{"id":"g7","term":"Santiago","definition":"Capital of Chile"},{"id":"g8","term":"Seoul","definition":"Capital of South Korea"}]}],"activeSetId":"spanish-somos-3","templates":{"spanish":{"title":"Spanish Everyday Essentials","category":"Languages","cards":[{"term":"Buenos días","definition":"Good morning"},{"term":"Muchas gracias","definition":"Thank you very much"},{"term":"Por favor","definition":"Please"},{"term":"Lo siento","definition":"I am sorry"},{"term":"¿Cuánto cuesta?","definition":"How much does it cost?"},{"term":"La biblioteca","definition":"The library"},{"term":"El desayuno","definition":"Breakfast"},{"term":"Ahora mismo","definition":"Right now"}]},"physics":{"title":"Classical Mechanics Laws","category":"Physics","cards":[{"term":"Newton's First Law","definition":"Object stays at rest or uniform motion unless acted on"},{"term":"Newton's Second Law","definition":"Net force equals mass times acceleration (F = ma)"},{"term":"Newton's Third Law","definition":"Every action has an equal and opposite reaction"},{"term":"Kinetic Energy","definition":"Energy of motion equal to 0.5 × m × v²"},{"term":"Momentum","definition":"Product of mass and velocity (p = mv)"},{"term":"Work","definition":"Force applied over a displacement (W = F·d)"}]},"history":{"title":"Constitutional Milestones","category":"History","cards":[{"term":"Magna Carta (1215)","definition":"Limited royal power and established rule of law"},{"term":"Bill of Rights (1791)","definition":"First ten amendments to the US Constitution"},{"term":"13th Amendment (1865)","definition":"Abolished slavery across the United States"},{"term":"19th Amendment (1920)","definition":"Guaranteed women's right to vote"},{"term":"Habeas Corpus","definition":"Right to challenge unlawful detention in court"},{"term":"Separation of Powers","definition":"Division into legislative, executive, judicial branches"}]},"computing":{"title":"Data Structures & Big-O","category":"Computer Science","cards":[{"term":"Hash Table","definition":"O(1) average key-value lookup using hash function"},{"term":"Binary Search Tree","definition":"Hierarchical nodes with O(log n) balanced search"},{"term":"Stack","definition":"Last-In, First-Out (LIFO) linear collection"},{"term":"Queue","definition":"First-In, First-Out (FIFO) linear collection"},{"term":"Merge Sort","definition":"Divide-and-conquer sort with O(n log n) time"},{"term":"Breadth-First Search","definition":"Level-by-level graph traversal using a queue"}]}}};
+  <header>
+    <div class="brand" id="goHome">
+      <span class="brand-badge">SM</span>
+      <h1>Study Machine</h1>
+    </div>
+    <div class="nav-actions">
+      <button class="btn-header" id="navHome">Home</button>
+      <button class="btn-header" id="navSets">Saved Sets (<span id="setCount">0</span>)</button>
+      <button class="btn-header" id="navBoard">Group Scoreboard</button>
+      <button class="btn-gold" id="navShare">Share & Challenge Codes</button>
+    </div>
+  </header>
 
-    const APP_EMBED = {"sets":[{"id":"spanish-somos-3","title":"Spanish: ¡Cierra la puerta!","category":"Languages","cards":[{"id":"s1","term":"¿Quién?","definition":"Who?"},{"id":"s2","term":"¿Qué?","definition":"What?"},{"id":"s3","term":"¿Dónde?","definition":"Where?"},{"id":"s4","term":"¿Adónde?","definition":"To where?"},{"id":"s5","term":"¿Cuándo?","definition":"When?"},{"id":"s6","term":"¿Por qué?","definition":"Why?"},{"id":"s7","term":"¿Cómo?","definition":"How?"},{"id":"s8","term":"¿Qué hora es?","definition":"What time is it?"},{"id":"s9","term":"Son las ocho.","definition":"It is 8:00."},{"id":"s10","term":"Son las dos.","definition":"It is 2:00."},{"id":"s11","term":"Es la una.","definition":"It is 1:00."},{"id":"s12","term":"y media","definition":"Half-past (:30)"},{"id":"s13","term":"y cuarto","definition":"Quarter-past (:15)"},{"id":"s14","term":"el reloj","definition":"The clock / watch"},{"id":"s15","term":"tiene","definition":"He/she has"},{"id":"s16","term":"abre","definition":"He/she opens"},{"id":"s17","term":"cierra","definition":"He/she closes"},{"id":"s18","term":"toca","definition":"He/she knocks / plays"},{"id":"s19","term":"grita","definition":"He/she yells"},{"id":"s20","term":"hay","definition":"There is / there are"},{"id":"s21","term":"la puerta","definition":"The door"},{"id":"s22","term":"la casa","definition":"The house"},{"id":"s23","term":"el apartamento","definition":"The apartment"},{"id":"s24","term":"la llave / las llaves","definition":"The key / the keys"},{"id":"s25","term":"el pasillo","definition":"The hallway"},{"id":"s26","term":"nadie","definition":"No one / nobody"},{"id":"s27","term":"nunca","definition":"Never"},{"id":"s28","term":"siempre","definition":"Always"},{"id":"s29","term":"a veces","definition":"Sometimes"},{"id":"s30","term":"de repente","definition":"Suddenly"}]},{"id":"cell-biology","title":"Cell Organelles & Function","category":"Science","cards":[{"id":"b1","term":"Mitochondria","definition":"Generates cellular ATP via aerobic respiration"},{"id":"b2","term":"Ribosome","definition":"Synthesizes polypeptide chains from mRNA"},{"id":"b3","term":"Golgi Apparatus","definition":"Modifies, sorts, and packages proteins"},{"id":"b4","term":"Lysosome","definition":"Breaks down macromolecules with hydrolytic enzymes"},{"id":"b5","term":"Nucleus","definition":"Houses genomic DNA and controls gene expression"},{"id":"b6","term":"Chloroplast","definition":"Converts light energy into chemical glucose"},{"id":"b7","term":"Endoplasmic Reticulum","definition":"Folds proteins and synthesizes lipids"},{"id":"b8","term":"Plasma Membrane","definition":"Selectively permeable phospholipid bilayer"}]},{"id":"world-capitals","title":"World Capitals & Regions","category":"Geography","cards":[{"id":"g1","term":"Reykjavik","definition":"Capital of Iceland"},{"id":"g2","term":"Wellington","definition":"Capital of New Zealand"},{"id":"g3","term":"Ottawa","definition":"Capital of Canada"},{"id":"g4","term":"Canberra","definition":"Capital of Australia"},{"id":"g5","term":"Bern","definition":"De facto capital of Switzerland"},{"id":"g6","term":"Nairobi","definition":"Capital of Kenya"},{"id":"g7","term":"Santiago","definition":"Capital of Chile"},{"id":"g8","term":"Seoul","definition":"Capital of South Korea"}]}],"activeSetId":"spanish-somos-3","templates":{"spanish":{"title":"Spanish Everyday Essentials","category":"Languages","cards":[{"term":"Buenos días","definition":"Good morning"},{"term":"Muchas gracias","definition":"Thank you very much"},{"term":"Por favor","definition":"Please"},{"term":"Lo siento","definition":"I am sorry"},{"term":"¿Cuánto cuesta?","definition":"How much does it cost?"},{"term":"La biblioteca","definition":"The library"},{"term":"El desayuno","definition":"Breakfast"},{"term":"Ahora mismo","definition":"Right now"}]},"physics":{"title":"Classical Mechanics Laws","category":"Physics","cards":[{"term":"Newton's First Law","definition":"Object stays at rest or uniform motion unless acted on"},{"term":"Newton's Second Law","definition":"Net force equals mass times acceleration (F = ma)"},{"term":"Newton's Third Law","definition":"Every action has an equal and opposite reaction"},{"term":"Kinetic Energy","definition":"Energy of motion equal to 0.5 × m × v²"},{"term":"Momentum","definition":"Product of mass and velocity (p = mv)"},{"term":"Work","definition":"Force applied over a displacement (W = F·d)"}]},"history":{"title":"Constitutional Milestones","category":"History","cards":[{"term":"Magna Carta (1215)","definition":"Limited royal power and established rule of law"},{"term":"Bill of Rights (1791)","definition":"First ten amendments to the US Constitution"},{"term":"13th Amendment (1865)","definition":"Abolished slavery across the United States"},{"term":"19th Amendment (1920)","definition":"Guaranteed women's right to vote"},{"term":"Habeas Corpus","definition":"Right to challenge unlawful detention in court"},{"term":"Separation of Powers","definition":"Division into legislative, executive, judicial branches"}]},"computing":{"title":"Data Structures & Big-O","category":"Computer Science","cards":[{"term":"Hash Table","definition":"O(1) average key-value lookup using hash function"},{"term":"Binary Search Tree","definition":"Hierarchical nodes with O(log n) balanced search"},{"term":"Stack","definition":"Last-In, First-Out (LIFO) linear collection"},{"term":"Queue","definition":"First-In, First-Out (FIFO) linear collection"},{"term":"Merge Sort","definition":"Divide-and-conquer sort with O(n log n) time"},{"term":"Breadth-First Search","definition":"Level-by-level graph traversal using a queue"}]}}};
-    const STORAGE_KEY = "study_machine_offline_v2";
-    const SHARE_PREFIX = "SS2:";
-    const LEGACY_PREFIX = "STUDYSET1:";
-    const CHALLENGE_PREFIX = "SC1:";
+  <div class="wrap">
+    <div id="setsDrawer" class="card">
+      <div class="between">
+        <div>
+          <h3 style="margin:0;color:var(--navy)">Saved Study Sets</h3>
+          <small style="color:var(--muted)">Select a deck to study, star your favorites, or create a new set.</small>
+        </div>
+        <div class="row">
+          <button class="btn-navy" id="btnNew1">+ New Manual Set</button>
+          <button class="btn-gold" id="btnGen1">Topic Generator</button>
+          <button class="btn-outline" id="btnHideSets">Hide</button>
+        </div>
+      </div>
+      <div id="setsList" class="grid-3" style="margin-top:14px"></div>
+    </div>
 
-    function loadPersisted() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.sets) && parsed.sets.length > 0) {
-            return {
-              sets: parsed.sets,
-              activeSetId: parsed.activeSetId || parsed.sets[0].id
-            };
-          }
-        }
-      } catch (e) {}
-      return { sets: APP_EMBED.sets, activeSetId: APP_EMBED.activeSetId };
-    }
+    <div id="view-home">
+      <div class="hero">
+        <span class="pill" style="margin-bottom:8px">ACTIVE DECK: <span id="activeSetName">None</span></span>
+        <h2>Ready to master your next test?</h2>
+        <p>Create custom sets, generate study lists by topic, battle friends head-to-head, or track group scores.</p>
+        <div class="row">
+          <button class="btn-gold" id="btnNew2">+ Create Manual Set</button>
+          <button class="btn-header" id="btnGen2">Generate Set from Topic</button>
+          <label style="margin:0;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.12);padding:6px 12px;border-radius:8px">
+            Difficulty:
+            <select id="diffSel" style="margin:0;padding:4px 8px;width:auto">
+              <option value="easy">Easy</option>
+              <option value="medium" selected>Medium</option>
+              <option value="hard">Hard</option>
+            </select>
+          </label>
+        </div>
+      </div>
 
-    const persisted = loadPersisted();
-    const state = {
-      sets: persisted.sets,
-      activeSetId: persisted.activeSetId,
-      difficulty: "medium",
-      view: "home",
-      swapSides: false,
-      savedCollapsed: false,
-      activeChallenge: null,
-      cleanup: null
+      <h3 style="color:var(--navy);margin-bottom:10px">Study Modes & Games</h3>
+      <div class="grid-3" id="modeGrid"></div>
+    </div>
+
+    <div id="view-creator" class="card hidden">
+      <div class="between">
+        <h2 style="margin:0;color:var(--navy)">Create / Edit Study Set</h2>
+        <button class="btn-outline" data-back>Back to Home</button>
+      </div>
+      <label>Set Title</label>
+      <input id="creatorTitle" placeholder="e.g., Spanish Unit 3, US History Ch. 4, Biology Terms" />
+      <div id="creatorRows"></div>
+      <div class="row">
+        <button class="btn-outline" id="btnAddRow">+ Add Term</button>
+        <button class="btn-navy" id="btnSaveSet">Save Study Set</button>
+      </div>
+    </div>
+
+    <div id="view-generator" class="card hidden">
+      <div class="between">
+        <h2 style="margin:0;color:var(--navy)">Topic Study Set Generator</h2>
+        <button class="btn-outline" data-back>Back to Home</button>
+      </div>
+      <p style="color:var(--muted)">Enter a subject (Biology, History, Math, or any topic) OR paste notes formatted as <b>Term - Definition</b> per line.</p>
+      <label>Topic Name</label>
+      <input id="genTopic" placeholder="e.g., Biology, History, Math, American Revolution" />
+      <label>Or Paste Notes (one "Term - Definition" per line)</label>
+      <textarea id="genPaste" rows="5" placeholder="Mitochondria - Produces ATP energy&#10;Osmosis - Diffusion of water across a membrane"></textarea>
+      <button class="btn-gold" id="btnRunGen">Generate & Save Set</button>
+    </div>
+
+    <div id="view-arena" class="card hidden">
+      <div class="between">
+        <div>
+          <h2 id="arenaTitle" style="margin:0;color:var(--navy)">Mode</h2>
+          <div id="arenaStats" style="color:var(--muted);font-weight:600;margin-top:4px"></div>
+        </div>
+        <button class="btn-outline" data-back>Exit to Home</button>
+      </div>
+      <hr style="border:0;border-top:1px solid var(--border);margin:14px 0" />
+      <div id="arenaBody"></div>
+    </div>
+
+    <div id="view-scoreboard" class="card hidden">
+      <div class="between">
+        <h2 style="margin:0;color:var(--navy)">Group Leaderboard (Up to 5 Players)</h2>
+        <button class="btn-outline" data-back>Back to Home</button>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <input id="pName" placeholder="Player name" style="max-width:220px;margin:0" />
+        <input id="pPts" type="number" placeholder="Points" style="max-width:140px;margin:0" />
+        <button class="btn-navy" id="btnAddScore">Add / Update</button>
+        <button class="btn-outline" id="btnResetBoard">Reset Board</button>
+      </div>
+      <table>
+        <thead><tr><th>Rank</th><th>Player</th><th>Points</th><th>Quick Add</th></tr></thead>
+        <tbody id="boardBody"></tbody>
+      </table>
+    </div>
+
+    <div id="view-share" class="card hidden">
+      <div class="between">
+        <h2 style="margin:0;color:var(--navy)">Share Sets & Challenge Codes</h2>
+        <button class="btn-outline" data-back>Back to Home</button>
+      </div>
+      <h3 style="color:var(--navy)">1. Export Active Set Code</h3>
+      <textarea id="exportBox" rows="3" readonly></textarea>
+      <button class="btn-navy" id="btnCopyExport">Copy Set Code</button>
+      <h3 style="color:var(--navy);margin-top:18px">2. Import a Friend's Set or Challenge Code</h3>
+      <textarea id="importBox" rows="3" placeholder="Paste SM1:... set code or Name:Score:Time challenge code"></textarea>
+      <button class="btn-gold" id="btnImport">Import Set / Start Challenge</button>
+      <div id="chalBanner" style="margin-top:14px;color:var(--green);font-weight:600"></div>
+    </div>
+  </div>
+
+  <script>
+    const DEFAULTS = [
+      {
+        id: 's1',
+        title: 'Somos #3: ¡Cierra la puerta!',
+        fav: true,
+        best: null,
+        cards: [
+          { t: 'la llave', d: 'the key' },
+          { t: 'la puerta', d: 'the door' },
+          { t: 'el pasillo', d: 'the hallway' },
+          { t: 'el reloj', d: 'the clock / watch' },
+          { t: 'el apartamento', d: 'the apartment' },
+          { t: 'nadie', d: 'no one' },
+          { t: 'nunca', d: 'never' },
+          { t: 'siempre', d: 'always' },
+          { t: 'a veces', d: 'sometimes' },
+          { t: 'de repente', d: 'suddenly' },
+          { t: '¿Adónde?', d: 'To where?' },
+          { t: '¿Por qué?', d: 'Why?' }
+        ]
+      },
+      {
+        id: 's2',
+        title: 'Cell Biology Essentials',
+        fav: false,
+        best: null,
+        cards: [
+          { t: 'Mitochondria', d: 'Produces ATP energy through cellular respiration' },
+          { t: 'Nucleus', d: 'Contains genetic DNA and controls cell activities' },
+          { t: 'Ribosome', d: 'Synthesizes proteins from amino acids' },
+          { t: 'Chloroplast', d: 'Captures sunlight for photosynthesis' },
+          { t: 'Osmosis', d: 'Diffusion of water across a membrane' }
+        ]
+      }
+    ];
+
+    const BANK = {
+      biology: [
+        { t: 'Mitosis', d: 'Cell division producing two identical daughter cells' },
+        { t: 'DNA', d: 'Molecule carrying genetic instructions' },
+        { t: 'Enzyme', d: 'Protein catalyst speeding up reactions' },
+        { t: 'Homeostasis', d: 'Maintenance of stable internal conditions' }
+      ],
+      history: [
+        { t: 'Constitution', d: 'Supreme law of the US ratified in 1788' },
+        { t: 'Bill of Rights', d: 'First ten amendments to the US Constitution' },
+        { t: 'Magna Carta', d: '1215 charter limiting royal power' },
+        { t: 'Cold War', d: 'Geopolitical rivalry between US and USSR' }
+      ],
+      math: [
+        { t: 'Slope', d: 'Rate of change (rise over run)' },
+        { t: 'Hypotenuse', d: 'Longest side of a right triangle' },
+        { t: 'Prime Number', d: 'Whole number greater than 1 with two factors' },
+        { t: 'Integer', d: 'Positive or negative whole number or zero' }
+      ]
     };
 
-    function savePersisted() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({
-          sets: state.sets,
-          activeSetId: state.activeSetId
-        }));
-      } catch (e) {}
+    let sets = JSON.parse(localStorage.getItem('sm_sets') || 'null') || DEFAULTS;
+    let activeId = localStorage.getItem('sm_act') || sets[0].id;
+    let board = JSON.parse(localStorage.getItem('sm_board') || '[]');
+    let timers = [], lastChal = '', targetChal = '', editId = null;
+
+    const $ = id => document.getElementById(id);
+    const shuf = a => [...a].sort(() => Math.random() - 0.5);
+    const activeSet = () => sets.find(s => s.id === activeId) || sets[0];
+
+    function save() {
+      localStorage.setItem('sm_sets', JSON.stringify(sets));
+      localStorage.setItem('sm_act', activeId);
+      localStorage.setItem('sm_board', JSON.stringify(board));
+      renderSets();
     }
 
-    function getActiveSet() {
-      return state.sets.find(s => s.id === state.activeSetId) || state.sets[0];
+    function stopTimers() {
+      timers.forEach(clearInterval);
+      timers = [];
     }
 
-    function shuffle(arr) {
-      const a = arr.slice();
-      for (let i = a.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [a[i], a[j]] = [a[j], a[i]];
+    function show(v) {
+      stopTimers();
+      ['home', 'creator', 'generator', 'arena', 'scoreboard', 'share'].forEach(x => {
+        $('view-' + x).classList.toggle('hidden', x !== v);
+      });
+      if (v === 'share') {
+        const s = activeSet();
+        $('exportBox').value = 'SM1:' + btoa(unescape(encodeURIComponent(JSON.stringify({ t: s.title, c: s.cards.map(x => [x.t, x.d]) }))));
+        if (lastChal) $('chalBanner').textContent = 'Latest Challenge Code: ' + lastChal;
       }
-      return a;
+      if (v === 'scoreboard') renderBoard();
     }
 
-    function normalizeText(s) {
-      return String(s || "")
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[¿?¡!.,;:()'"/-]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
+    function renderSets() {
+      const a = activeSet();
+      $('setCount').textContent = sets.length;
+      $('activeSetName').textContent = a ? a.title + ' (' + a.cards.length + ' terms)' : 'None';
+      const list = $('setsList');
+      list.innerHTML = '';
+      [...sets].sort((x, y) => (y.fav ? 1 : 0) - (x.fav ? 1 : 0)).forEach(s => {
+        const d = document.createElement('div');
+        d.className = 'set-card' + (s.id === activeId ? ' active' : '');
+        const top = document.createElement('div');
+        top.className = 'between';
+        const st = document.createElement('strong');
+        st.textContent = s.title;
+        const fv = document.createElement('button');
+        fv.className = 'btn-outline';
+        fv.style.cssText = 'padding:3px 8px';
+        fv.textContent = s.fav ? '★ Fav' : '☆';
+        fv.onclick = () => { s.fav = !s.fav; save(); };
+        top.append(st, fv);
+
+        const meta = document.createElement('div');
+        meta.style.cssText = 'margin:6px 0;font-size:.84rem;color:var(--muted)';
+        meta.textContent = s.cards.length + ' terms' + (s.best ? ' • Best Match: ' + s.best + 's' : '');
+
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.style.marginTop = '8px';
+        const sel = document.createElement('button');
+        sel.className = 'btn-navy';
+        sel.style.cssText = 'padding:6px 10px;font-size:.82rem';
+        sel.textContent = 'Select';
+        sel.onclick = () => { activeId = s.id; save(); };
+
+        const ed = document.createElement('button');
+        ed.className = 'btn-outline';
+        ed.style.cssText = 'padding:6px 10px;font-size:.82rem';
+        ed.textContent = 'Edit';
+        ed.onclick = () => openCreator(s);
+
+        row.append(sel, ed);
+        if (sets.length > 1) {
+          const dl = document.createElement('button');
+          dl.className = 'btn-outline';
+          dl.style.cssText = 'padding:6px 10px;font-size:.82rem;color:var(--danger)';
+          dl.textContent = 'Del';
+          dl.onclick = () => {
+            sets = sets.filter(x => x.id !== s.id);
+            if (activeId === s.id) activeId = sets[0].id;
+            save();
+          };
+          row.appendChild(dl);
+        }
+        d.append(top, meta, row);
+        list.appendChild(d);
+      });
     }
 
-    function esc(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+    function openCreator(s = null) {
+      editId = s ? s.id : null;
+      $('creatorTitle').value = s ? s.title : '';
+      $('creatorRows').innerHTML = '';
+      (s ? s.cards : [{ t: '', d: '' }, { t: '', d: '' }, { t: '', d: '' }, { t: '', d: '' }]).forEach(c => addRow(c.t, c.d));
+      show('creator');
     }
 
-    function bytesToBase64Url(bytes) {
-      let binary = "";
-      for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
-      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    function addRow(t = '', d = '') {
+      const r = document.createElement('div');
+      r.className = 'grid-2';
+      const i1 = document.createElement('input');
+      i1.className = 'ct';
+      i1.placeholder = 'Term';
+      i1.value = t;
+      const i2 = document.createElement('input');
+      i2.className = 'cd';
+      i2.placeholder = 'Definition';
+      i2.value = d;
+      r.append(i1, i2);
+      $('creatorRows').appendChild(r);
     }
 
-    function base64UrlToBytes(part) {
-      let b64 = part.replace(/-/g, "+").replace(/_/g, "/");
-      while (b64.length % 4 !== 0) b64 += "=";
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return bytes;
-    }
-
-    function buildCompactRecord(set) {
-      return [
-        set.title + "\x1f" + set.category,
-        ...set.cards.map(c => c.term + "\x1f" + c.definition)
-      ].join("\x1e");
-    }
-
-    function parseCompactRecord(rawText, prefix) {
-      const lines = rawText.split("\x1e");
-      if (lines.length < 3) return null;
-      const header = lines[0].split("\x1f");
-      const title = (header[0] || "").trim();
-      const category = (header[1] || "Shared").trim() || "Shared";
-      if (!title) return null;
+    $('btnAddRow').onclick = () => addRow();
+    $('btnSaveSet').onclick = () => {
+      const title = $('creatorTitle').value.trim() || 'Untitled Set';
+      const ts = [...document.querySelectorAll('.ct')].map(x => x.value.trim());
+      const ds = [...document.querySelectorAll('.cd')].map(x => x.value.trim());
       const cards = [];
-      for (let i = 1; i < lines.length; i++) {
-        const parts = lines[i].split("\x1f");
-        if (parts.length >= 2) {
-          const term = parts[0].trim();
-          const definition = parts[1].trim();
-          if (term && definition) {
-            cards.push({ id: (prefix || "imp") + "-" + Date.now() + "-" + i, term, definition });
-          }
-        }
+      ts.forEach((t, i) => { if (t && ds[i]) cards.push({ t, d: ds[i] }); });
+      if (cards.length < 2) return alert('Add at least 2 terms and definitions.');
+      if (editId) {
+        const s = sets.find(x => x.id === editId);
+        s.title = title;
+        s.cards = cards;
+      } else {
+        const ns = { id: 's' + Date.now(), title, fav: false, best: null, cards };
+        sets.push(ns);
+        activeId = ns.id;
       }
-      if (cards.length < 2) return null;
-      return { id: "shared-" + Date.now(), title, category, cards };
-    }
+      save();
+      show('home');
+    };
 
-    async function compressBytes(bytes) {
-      try {
-        if (typeof CompressionStream === "undefined") return null;
-        const cs = new CompressionStream("deflate-raw");
-        const w = cs.writable.getWriter();
-        await w.write(bytes);
-        await w.close();
-        const buf = await new Response(cs.readable).arrayBuffer();
-        return new Uint8Array(buf);
-      } catch (e) { return null; }
-    }
-
-    async function decompressBytes(bytes) {
-      try {
-        if (typeof DecompressionStream === "undefined") return null;
-        const ds = new DecompressionStream("deflate-raw");
-        const w = ds.writable.getWriter();
-        await w.write(bytes);
-        await w.close();
-        const buf = await new Response(ds.readable).arrayBuffer();
-        return new Uint8Array(buf);
-      } catch (e) { return null; }
-    }
-
-    async function encodeSetCode(set) {
-      const raw = new TextEncoder().encode(buildCompactRecord(set));
-      const def = await compressBytes(raw);
-      if (def && def.length < raw.length) {
-        const out = new Uint8Array(def.length + 1);
-        out[0] = 1;
-        out.set(def, 1);
-        return SHARE_PREFIX + bytesToBase64Url(out);
-      }
-      const out = new Uint8Array(raw.length + 1);
-      out[0] = 0;
-      out.set(raw, 1);
-      return SHARE_PREFIX + bytesToBase64Url(out);
-    }
-
-    async function decodeSetCode(rawInput) {
-      const cleaned = String(rawInput || "").trim().replace(/\s+/g, "");
-      if (!cleaned) return { ok: false, error: "Paste a shareable set code first." };
-      try {
-        if (cleaned.startsWith(SHARE_PREFIX)) {
-          const tagged = base64UrlToBytes(cleaned.slice(SHARE_PREFIX.length));
-          if (tagged.length < 2) return { ok: false, error: "Set code is truncated." };
-          const flag = tagged[0];
-          const body = tagged.slice(1);
-          const bytes = flag === 1 ? await decompressBytes(body) : flag === 0 ? body : null;
-          if (!bytes) return { ok: false, error: "Could not decompress SS2 set code." };
-          const set = parseCompactRecord(new TextDecoder().decode(bytes), "imp");
-          if (!set) return { ok: false, error: "Decoded set needs a title and at least 2 cards." };
-          return { ok: true, set };
-        }
-        const part = cleaned.startsWith(LEGACY_PREFIX) ? cleaned.slice(LEGACY_PREFIX.length) : cleaned;
-        const parsed = JSON.parse(new TextDecoder().decode(base64UrlToBytes(part)));
-        const title = String(parsed.t || parsed.title || "").trim();
-        const category = String(parsed.c || parsed.category || "Shared").trim();
-        const pairs = Array.isArray(parsed.k) ? parsed.k : Array.isArray(parsed.cards) ? parsed.cards : null;
-        if (!title || !pairs) return { ok: false, error: "Invalid set code structure." };
-        const cards = [];
-        pairs.forEach((entry, idx) => {
-          if (Array.isArray(entry) && entry.length >= 2) {
-            const term = String(entry[0] || "").trim();
-            const definition = String(entry[1] || "").trim();
-            if (term && definition) cards.push({ id: "imp-" + Date.now() + "-" + idx, term, definition });
-          } else if (entry && typeof entry === "object") {
-            const term = String(entry.term || "").trim();
-            const definition = String(entry.definition || "").trim();
-            if (term && definition) cards.push({ id: "imp-" + Date.now() + "-" + idx, term, definition });
+    $('btnRunGen').onclick = () => {
+      const topic = $('genTopic').value.trim();
+      const paste = $('genPaste').value.trim();
+      let cards = [];
+      if (paste) {
+        paste.split('\n').forEach(l => {
+          const p = l.split(/[-:–\t]/);
+          if (p.length >= 2 && p[0].trim()) {
+            cards.push({ t: p[0].trim(), d: p.slice(1).join('-').trim() });
           }
         });
-        if (cards.length < 2) return { ok: false, error: "Decoded set needs at least 2 valid cards." };
-        return { ok: true, set: { id: "shared-" + Date.now(), title, category, cards } };
-      } catch (e) {
-        return { ok: false, error: "Could not decode set code. Check the full SS2: or STUDYSET1: string." };
+      } else if (topic) {
+        const k = Object.keys(BANK).find(x => topic.toLowerCase().includes(x));
+        cards = k ? [...BANK[k]] : [1, 2, 3, 4].map(n => ({ t: topic + ' Concept ' + n, d: 'Key principle #' + n + ' of ' + topic }));
       }
+      if (cards.length < 2) return alert('Enter a topic or paste at least 2 "Term - Definition" lines.');
+      const ns = { id: 's' + Date.now(), title: topic || 'Generated Set', fav: false, best: null, cards };
+      sets.push(ns);
+      activeId = ns.id;
+      save();
+      show('home');
+    };
+
+    function renderBoard() {
+      const bd = $('boardBody');
+      bd.innerHTML = '';
+      [...board].sort((a, c) => c.pts - a.pts).forEach((p, i) => {
+        const tr = document.createElement('tr');
+        const td1 = document.createElement('td');
+        td1.textContent = '#' + (i + 1);
+        const td2 = document.createElement('td');
+        const st = document.createElement('strong');
+        st.textContent = p.name;
+        td2.appendChild(st);
+        const td3 = document.createElement('td');
+        td3.textContent = p.pts + ' pts';
+        const td4 = document.createElement('td');
+        const bt = document.createElement('button');
+        bt.className = 'btn-outline';
+        bt.style.padding = '4px 8px';
+        bt.textContent = '+100';
+        bt.onclick = () => { p.pts += 100; save(); renderBoard(); };
+        td4.appendChild(bt);
+        tr.append(td1, td2, td3, td4);
+        bd.appendChild(tr);
+      });
     }
 
-    async function encodeChallengeCode(params) {
-      const mCode = params.mode === "matching" ? "m" : params.mode === "blitz" ? "b" : "t";
-      const dCode = params.difficulty === "easy" ? "e" : params.difficulty === "medium" ? "m" : "h";
-      const header = [
-        (params.challenger || "Friend").trim().slice(0, 24) || "Friend",
-        mCode,
-        dCode,
-        String(Math.round(params.score)),
-        params.maxScore !== undefined ? String(Math.round(params.maxScore)) : "",
-        Number(params.timeSec).toFixed(1)
-      ].join("\x1f");
-      const raw = new TextEncoder().encode(header + "\x1e" + buildCompactRecord(params.set));
-      const def = await compressBytes(raw);
-      if (def && def.length < raw.length) {
-        const out = new Uint8Array(def.length + 1);
-        out[0] = 1;
-        out.set(def, 1);
-        return CHALLENGE_PREFIX + bytesToBase64Url(out);
-      }
-      const out = new Uint8Array(raw.length + 1);
-      out[0] = 0;
-      out.set(raw, 1);
-      return CHALLENGE_PREFIX + bytesToBase64Url(out);
-    }
+    $('btnAddScore').onclick = () => {
+      const name = $('pName').value.trim();
+      const pts = parseInt($('pPts').value, 10) || 0;
+      if (!name) return;
+      const ex = board.find(x => x.name.toLowerCase() === name.toLowerCase());
+      if (ex) ex.pts += pts;
+      else if (board.length < 5) board.push({ name, pts });
+      else return alert('Max 5 players.');
+      $('pName').value = '';
+      $('pPts').value = '';
+      save();
+      renderBoard();
+    };
 
-    async function decodeChallengeCode(rawInput) {
-      const cleaned = String(rawInput || "").trim().replace(/\s+/g, "");
-      if (!cleaned) return { ok: false, error: "Paste an async challenge code first." };
-      if (!cleaned.startsWith(CHALLENGE_PREFIX)) return { ok: false, error: "Challenge codes must start with SC1:" };
-      try {
-        const tagged = base64UrlToBytes(cleaned.slice(CHALLENGE_PREFIX.length));
-        const flag = tagged[0];
-        const body = tagged.slice(1);
-        const bytes = flag === 1 ? await decompressBytes(body) : flag === 0 ? body : null;
-        if (!bytes) return { ok: false, error: "Could not decompress SC1 challenge." };
-        const text = new TextDecoder().decode(bytes);
-        const sep = text.indexOf("\x1e");
-        if (sep === -1) return { ok: false, error: "Corrupted challenge header." };
-        const meta = text.slice(0, sep).split("\x1f");
-        const set = parseCompactRecord(text.slice(sep + 1), "chal");
-        if (!set) return { ok: false, error: "Challenge study set is invalid." };
-        const mode = meta[1] === "m" ? "matching" : meta[1] === "b" ? "blitz" : "test";
-        const difficulty = meta[2] === "e" ? "easy" : meta[2] === "h" ? "hard" : "medium";
-        const score = Number(meta[3]);
-        const maxScore = meta[4] ? Number(meta[4]) : undefined;
-        const timeSec = Number(meta[5]);
-        if (!Number.isFinite(score) || !Number.isFinite(timeSec)) return { ok: false, error: "Invalid challenge numbers." };
-        return {
-          ok: true,
-          challenge: {
-            code: cleaned,
-            challenger: (meta[0] || "Friend").trim(),
-            mode,
-            difficulty,
-            score,
-            maxScore: Number.isFinite(maxScore) ? maxScore : undefined,
-            timeSec
-          },
-          set
+    $('btnResetBoard').onclick = () => { board = []; save(); renderBoard(); };
+    $('btnCopyExport').onclick = () => {
+      $('exportBox').select();
+      navigator.clipboard.writeText($('exportBox').value);
+      alert('Copied!');
+    };
+
+    $('btnImport').onclick = () => {
+      const raw = $('importBox').value.trim();
+      if (!raw) return;
+      if (raw.startsWith('SM1:')) {
+        try {
+          const o = JSON.parse(decodeURIComponent(escape(atob(raw.slice(4)))));
+          const ns = { id: 's' + Date.now(), title: o.t || 'Imported', fav: false, best: null, cards: o.c.map(x => ({ t: x[0], d: x[1] })) };
+          sets.push(ns);
+          activeId = ns.id;
+          save();
+          alert('Imported ' + ns.title);
+          show('home');
+        } catch (e) {
+          alert('Invalid set code.');
+        }
+      } else if (raw.includes(':')) {
+        targetChal = raw;
+        startGame('matching');
+      }
+    };
+
+    const MODES = [
+      ['flashcards', 'Flashcards', 'Flip through terms and definitions and shuffle your deck.'],
+      ['test', 'Practice Test', 'Auto-generated multiple-choice test with instant grading.'],
+      ['matching', 'Speed Matching', 'Pair terms and definitions against the clock and set records.'],
+      ['memory', 'Memory Flip', 'Concentration card-flipping game using your active set.'],
+      ['recall', 'Written Recall', 'Type the exact term from its definition.'],
+      ['tf', 'True / False Blitz', 'Rapid-fire timed streak challenge.'],
+      ['gravity', 'Gravity Drop', 'Type the matching term before the falling clue lands.'],
+      ['battle', '2-Player Local Battle', 'Same-screen head-to-head race between two players.']
+    ];
+
+    MODES.forEach(([id, title, desc]) => {
+      const el = document.createElement('div');
+      el.className = 'mode-tile';
+      if (id === 'battle') el.style.cssText = 'border-color:var(--gold);background:#FFFDF5';
+      const h = document.createElement('h3');
+      h.textContent = title;
+      const p = document.createElement('p');
+      p.textContent = desc;
+      el.append(h, p);
+      el.onclick = () => startGame(id);
+      $('modeGrid').appendChild(el);
+    });
+
+    function startGame(m) {
+      const s = activeSet();
+      if (!s || s.cards.length < 2) return alert('Need at least 2 terms.');
+      show('arena');
+      const diff = $('diffSel').value;
+      const body = $('arenaBody');
+      body.innerHTML = '';
+
+      if (m === 'flashcards') {
+        let i = 0, flip = false, dk = shuf(s.cards);
+        $('arenaTitle').textContent = 'Flashcards — ' + s.title;
+        const fc = document.createElement('div');
+        fc.className = 'flashcard';
+        const bar = document.createElement('div');
+        bar.className = 'row';
+        bar.style.cssText = 'margin-top:14px;justify-content:center';
+        const b1 = document.createElement('button'); b1.className = 'btn-outline'; b1.textContent = '← Prev';
+        const b2 = document.createElement('button'); b2.className = 'btn-gold'; b2.textContent = 'Flip';
+        const b3 = document.createElement('button'); b3.className = 'btn-outline'; b3.textContent = 'Next →';
+        const b4 = document.createElement('button'); b4.className = 'btn-navy'; b4.textContent = 'Shuffle';
+        bar.append(b1, b2, b3, b4);
+        const draw = () => {
+          $('arenaStats').textContent = 'Card ' + (i + 1) + ' of ' + dk.length;
+          fc.className = 'flashcard' + (flip ? ' flipped' : '');
+          fc.textContent = flip ? dk[i].d : dk[i].t;
         };
-      } catch (e) {
-        return { ok: false, error: "Failed to decode SC1 challenge code." };
-      }
-    }
-
-    async function copyToClipboard(text) {
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(text);
-          return true;
-        }
-      } catch (e) {}
-      try {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        const ok = document.execCommand("copy");
-        document.body.removeChild(ta);
-        return ok;
-      } catch (e) { return false; }
-    }
-
-    function navigate(nextView) {
-      if (typeof state.cleanup === "function") {
-        state.cleanup();
-        state.cleanup = null;
-      }
-      state.view = nextView;
-      render();
-    }
-
-    function addSetAndOpen(newSet) {
-      state.sets = [newSet, ...state.sets];
-      state.activeSetId = newSet.id;
-      savePersisted();
-      navigate("home");
-    }
-
-    function updateBestMatch(setId, sec) {
-      state.sets = state.sets.map(s => {
-        if (s.id !== setId) return s;
-        const best = s.bestMatchTime === undefined ? sec : Math.min(s.bestMatchTime, sec);
-        return Object.assign({}, s, { bestMatchTime: best });
-      });
-      savePersisted();
-    }
-
-      function mountSelect(host, opts) {
-        const sel = document.createElement("select");
-        if (opts.id) sel.id = opts.id;
-        if (opts.ariaLabel) sel.setAttribute("aria-label", opts.ariaLabel);
-        if (opts.fullWidth) sel.style.width = "100%";
-        opts.options.forEach(o => {
-          const opt = document.createElement("option");
-          opt.value = o.value;
-          opt.textContent = o.label;
-          if (o.value === opts.value) opt.selected = true;
-          sel.appendChild(opt);
-        });
-        host.appendChild(sel);
-        return sel;
-      }
-
-      function mountInput(host, opts) {
-        const el = document.createElement("input");
-        el.type = opts.type || "text";
-        if (opts.id) el.id = opts.id;
-        if (opts.className) el.className = opts.className;
-        if (opts.placeholder) el.placeholder = opts.placeholder;
-        if (opts.value !== undefined) el.value = opts.value;
-        if (opts.readOnly) el.readOnly = true;
-        if (opts.disabled) el.disabled = true;
-        if (opts.checked) el.checked = true;
-        host.appendChild(el);
-        return el;
-      }
-
-      function buildChallengeShareHtml(opts) {
-      const boxId = "cbox-" + Math.random().toString(36).slice(2, 8);
-      setTimeout(async () => {
-        const root = document.getElementById(boxId);
-        if (!root) return;
-        const nameInput = mountInput(root.querySelector(".cname-host"), { value: "Player 1" });
-        const codeInput = mountInput(root.querySelector(".ccode-host"), { className: "mono", readOnly: true });
-        const copyBtn = root.querySelector(".ccopy");
-        const lenBadge = root.querySelector(".clen");
-        async function refresh() {
-          const code = await encodeChallengeCode({
-            challenger: nameInput.value,
-            mode: opts.mode,
-            difficulty: state.difficulty,
-            score: opts.score,
-            maxScore: opts.maxScore,
-            timeSec: opts.timeSec,
-            set: opts.set
-          });
-          codeInput.value = code;
-          lenBadge.textContent = code.length + " chars";
-        }
-        nameInput.oninput = refresh;
-        copyBtn.onclick = async () => {
-          const ok = await copyToClipboard(codeInput.value);
-          if (ok) {
-            copyBtn.textContent = "Challenge Code Copied";
-            setTimeout(() => { copyBtn.textContent = "Copy Challenge Code"; }, 2000);
-          }
-        };
-        refresh();
-      }, 0);
-
-      let verdictHtml = "";
-      const ch = state.activeChallenge;
-      if (ch && ch.mode === opts.mode) {
-        let won = false;
-        let msg = "";
-        if (opts.mode === "matching") {
-          won = opts.timeSec < ch.timeSec;
-          msg = won
-            ? "You beat " + ch.challenger + "'s " + ch.timeSec.toFixed(1) + "s by " + (ch.timeSec - opts.timeSec).toFixed(1) + "s!"
-            : ch.challenger + " holds the lead (" + ch.timeSec.toFixed(1) + "s vs your " + opts.timeSec.toFixed(1) + "s)";
-        } else {
-          won = opts.score > ch.score || (opts.score === ch.score && opts.timeSec < ch.timeSec);
-          msg = won
-            ? "You beat " + ch.challenger + "'s " + ch.score + " pts (" + ch.timeSec.toFixed(1) + "s)!"
-            : "Target was " + ch.score + " pts in " + ch.timeSec.toFixed(1) + "s by " + ch.challenger;
-        }
-        verdictHtml = '<div class="' + (won ? "ok-text" : "muted") + '">' + esc(msg) + '</div>';
-      }
-
-      return `
-        <div id="${boxId}" class="panel-box" style="max-width:520px;width:100%;text-align:left;margin:10px auto;">
-          ${verdictHtml}
-          <div class="row">
-            <strong style="font-size:12px;">Challenge a Friend to Beat Your Run</strong>
-            <span class="badge clen">...</span>
-          </div>
-          <div class="grid-2">
-            <div class="cname-host">
-              <span class="label">Your Name</span>
-            </div>
-            <div class="ccode-host">
-              <span class="label">Async Challenge Code (SC1)</span>
-            </div>
-          </div>
-          <div style="display:flex;justify-content:flex-end;">
-            <div role="button" tabindex="0" class="btn primary sm ccopy">Copy Challenge Code</div>
-          </div>
-        </div>
-      `;
-    }
-
-    function render() {
-      const app = document.getElementById("app");
-      const activeSet = getActiveSet();
-      const ch = state.activeChallenge;
-
-      const bannerHtml = (ch && state.view !== "home") ? `
-        <div class="challenge-banner">
-          <div class="row-left">
-            <span class="badge primary">Challenge Target</span>
-            <span><strong>Beat ${esc(ch.challenger)}:</strong> ${
-              ch.mode === "matching"
-                ? ch.timeSec.toFixed(1) + "s clear"
-                : ch.mode === "test"
-                ? ch.score + "/" + (ch.maxScore || "?") + " in " + ch.timeSec.toFixed(1) + "s"
-                : ch.score + " pts in " + ch.timeSec.toFixed(1) + "s"
-            }</span>
-          </div>
-          <div role="button" tabindex="0" class="btn sm" id="clear-chal">Clear Target</div>
-        </div>
-      ` : "";
-
-      app.innerHTML = `
-        <div class="app-shell">
-          <div class="topbar">
-            <div class="topbar-left">
-              ${state.view !== "home" ? '<div role="button" tabindex="0" class="btn sm" id="nav-home">← Home</div>' : ''}
-              <span class="brand">Study Machine</span>
-              <span class="badge">${esc(activeSet.title)}</span>
-              <span class="badge">${activeSet.cards.length} cards</span>
-            </div>
-            <div class="topbar-right" id="topbar-right">
-              <div role="button" tabindex="0" class="btn sm" id="nav-battle">2P Battle</div>
-              <div role="button" tabindex="0" class="btn sm" id="nav-challenge">Challenges</div>
-              <div role="button" tabindex="0" class="btn sm" id="nav-share">Set Codes</div>
-            </div>
-          </div>
-          ${bannerHtml}
-          <div id="view-root"></div>
-        </div>
-      `;
-
-      const topRight = document.getElementById("topbar-right");
-      const diffSel = document.createElement("select");
-      diffSel.setAttribute("aria-label", "Difficulty");
-      [
-        { value: "easy", label: "Easy" },
-        { value: "medium", label: "Medium" },
-        { value: "hard", label: "Hard" }
-      ].forEach(o => {
-        const opt = document.createElement("option");
-        opt.value = o.value;
-        opt.textContent = o.label;
-        if (o.value === state.difficulty) opt.selected = true;
-        diffSel.appendChild(opt);
-      });
-      topRight.prepend(diffSel);
-      diffSel.onchange = (e) => {
-        state.difficulty = e.target.value;
-        render();
-      };
-
-      const navHome = document.getElementById("nav-home");
-      if (navHome) navHome.onclick = () => navigate("home");
-      document.getElementById("nav-battle").onclick = () => navigate("battle");
-      document.getElementById("nav-challenge").onclick = () => navigate("challenge");
-      document.getElementById("nav-share").onclick = () => navigate("share");
-      const clearChal = document.getElementById("clear-chal");
-      if (clearChal) clearChal.onclick = () => { state.activeChallenge = null; render(); };
-
-      const root = document.getElementById("view-root");
-      if (state.view === "home") renderHome(root, activeSet);
-      else if (state.view === "create") renderCreate(root);
-      else if (state.view === "generator") renderGenerator(root);
-      else if (state.view === "share") renderShare(root, activeSet);
-      else if (state.view === "challenge") renderChallengeHub(root, activeSet);
-      else if (state.view === "battle") renderBattle(root, activeSet);
-      else if (state.view === "flashcards") renderFlashcards(root, activeSet);
-      else if (state.view === "test") renderTest(root, activeSet);
-      else if (state.view === "matching") renderMatching(root, activeSet);
-      else if (state.view === "memory") renderMemory(root, activeSet);
-      else if (state.view === "recall") renderRecall(root, activeSet);
-      else if (state.view === "gravity") renderGravity(root, activeSet);
-      else if (state.view === "blitz") renderBlitz(root, activeSet);
-      else if (state.view === "terms") renderTermsList(root, activeSet);
-    }
-
-    function renderHome(root, activeSet) {
-      const modes = [
-        { id: "battle", title: "2P Local Battle", meta: "Same-screen head-to-head" },
-        { id: "challenge", title: "Score Challenges", meta: "Beat a friend's SC1 code" },
-        { id: "flashcards", title: "Flashcards", meta: "Flip & mark mastery" },
-        { id: "test", title: "Practice Test", meta: "Multiple choice quiz" },
-        { id: "matching", title: "Matching", meta: activeSet.bestMatchTime !== undefined ? "Best: " + activeSet.bestMatchTime.toFixed(1) + "s" : "Timed pair clear" },
-        { id: "memory", title: "Memory Flip", meta: "Grid card concentration" },
-        { id: "recall", title: "Written Recall", meta: "Type exact answer" },
-        { id: "gravity", title: "Gravity Drop", meta: "Defend falling terms" },
-        { id: "blitz", title: "True/False Blitz", meta: "Rapid verification" },
-        { id: "terms", title: "All Terms Table", meta: "Full reference sheet" }
-      ];
-
-      root.innerHTML = `
-        <div class="section">
-          <div class="row">
-            <div class="row-left">
-              <div role="button" tabindex="0" class="btn primary sm" id="btn-create">+ Manual Set Creator</div>
-              <div role="button" tabindex="0" class="btn sm" id="btn-gen">Topic Generator</div>
-              <div role="button" tabindex="0" class="btn sm" id="btn-share">Set Codes</div>
-            </div>
-            <label id="swap-host" style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
-              Prompt with definition
-            </label>
-          </div>
-          <div class="modes-grid">
-            ${modes.map(m => `
-              <div role="button" tabindex="0" class="mode-card" data-mode="${m.id}">
-                <div class="mode-title">${esc(m.title)}</div>
-                <div class="mode-meta">${esc(m.meta)}</div>
-              </div>
-            `).join("")}
-          </div>
-        </div>
-        <div class="section">
-          <div class="row">
-            <div role="button" tabindex="0" class="btn sm" id="toggle-saved">
-              ${state.savedCollapsed ? "▸" : "▾"} Saved Sets (${state.sets.length})
-            </div>
-            <div class="row-left">
-              <div role="button" tabindex="0" class="btn sm" id="btn-create-2">Manual Set Creator</div>
-              <div role="button" tabindex="0" class="btn sm" id="btn-gen-2">Topic Generator</div>
-            </div>
-          </div>
-          ${state.savedCollapsed ? "" : `
-            <div class="sets-grid">
-              ${state.sets.map(s => {
-                const isSel = s.id === activeSet.id;
-                return `
-                  <div role="button" tabindex="0" class="set-card ${isSel ? "active" : ""}" data-set="${esc(s.id)}">
-                    <div class="row" style="align-items:flex-start;">
-                      <strong style="font-size:14px;">${esc(s.title)}</strong>
-                      ${state.sets.length > 1 ? '<span class="btn sm del-set" data-del="' + esc(s.id) + '" style="padding:2px 6px;">✕</span>' : ''}
-                    </div>
-                    <div class="row">
-                      <span class="badge ${isSel ? "primary" : ""}">${esc(s.category)}</span>
-                      <span class="muted">${s.cards.length} cards${s.bestMatchTime !== undefined ? " · " + s.bestMatchTime.toFixed(1) + "s" : ""}</span>
-                    </div>
-                  </div>
-                `;
-              }).join("")}
-            </div>
-          `}
-        </div>
-      `;
-
-      document.getElementById("btn-create").onclick = () => navigate("create");
-      document.getElementById("btn-gen").onclick = () => navigate("generator");
-      document.getElementById("btn-share").onclick = () => navigate("share");
-      document.getElementById("btn-create-2").onclick = () => navigate("create");
-      document.getElementById("btn-gen-2").onclick = () => navigate("generator");
-      const swapHost = document.getElementById("swap-host");
-      const chkSwap = document.createElement("input");
-      chkSwap.type = "checkbox";
-      chkSwap.checked = state.swapSides;
-      swapHost.prepend(chkSwap);
-      chkSwap.onchange = (e) => {
-        state.swapSides = e.target.checked;
-        render();
-      };
-      document.getElementById("toggle-saved").onclick = () => {
-        state.savedCollapsed = !state.savedCollapsed;
-        render();
-      };
-      root.querySelectorAll(".mode-card").forEach(el => {
-        el.onclick = () => navigate(el.dataset.mode);
-      });
-      root.querySelectorAll(".set-card").forEach(el => {
-        el.onclick = () => {
-          state.activeSetId = el.dataset.set;
-          savePersisted();
-          render();
-        };
-      });
-      root.querySelectorAll(".del-set").forEach(el => {
-        el.onclick = (e) => {
-          e.stopPropagation();
-          if (state.sets.length <= 1) return;
-          const delId = el.dataset.del;
-          state.sets = state.sets.filter(s => s.id !== delId);
-          if (state.activeSetId === delId) state.activeSetId = state.sets[0].id;
-          savePersisted();
-          render();
-        };
-      });
-    }
-
-    function renderCreate(root) {
-      let rows = [
-        { term: "", definition: "" },
-        { term: "", definition: "" },
-        { term: "", definition: "" },
-        { term: "", definition: "" }
-      ];
-      let title = "";
-      let category = "General";
-
-      function draw() {
-        const valid = rows.filter(r => r.term.trim() && r.definition.trim());
-        root.innerHTML = `
-          <div class="section" style="display:flex;flex-direction:column;gap:14px;">
-            <div class="grid-2">
-              <div id="cr-title-host">
-                <span class="label">Set Title</span>
-              </div>
-              <div id="cr-cat-host">
-                <span class="label">Subject Category</span>
-              </div>
-            </div>
-            <div id="cr-rows" style="display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto;"></div>
-            <div class="row">
-              <div role="button" tabindex="0" class="btn sm" id="cr-add">Add Card Row</div>
-              <div class="row-left">
-                <div role="button" tabindex="0" class="btn sm" id="cr-cancel">Cancel</div>
-                <div role="button" tabindex="0" class="btn primary sm ${(!title.trim() || valid.length < 2) ? "disabled" : ""}" id="cr-save">Save Set (${valid.length})</div>
-              </div>
-            </div>
-          </div>
-        `;
-
-        const titleInp = mountInput(document.getElementById("cr-title-host"), { placeholder: "e.g., Spanish Unit 3", value: title });
-        const catInp = mountInput(document.getElementById("cr-cat-host"), { placeholder: "e.g., Languages", value: category });
-        const rowsHost = document.getElementById("cr-rows");
-        rows.forEach((r, i) => {
-          const line = document.createElement("div");
-          line.className = "grid-2";
-          const tInp = mountInput(line, { placeholder: "Term " + (i + 1), value: r.term });
-          const dInp = mountInput(line, { placeholder: "Definition " + (i + 1), value: r.definition });
-          tInp.oninput = (e) => { rows[i].term = e.target.value; updateSaveBtn(); };
-          dInp.oninput = (e) => { rows[i].definition = e.target.value; updateSaveBtn(); };
-          rowsHost.appendChild(line);
-        });
-
-        titleInp.oninput = (e) => { title = e.target.value; updateSaveBtn(); };
-        catInp.oninput = (e) => { category = e.target.value; };
-        document.getElementById("cr-add").onclick = () => { rows.push({ term: "", definition: "" }); draw(); };
-        document.getElementById("cr-cancel").onclick = () => navigate("home");
-        document.getElementById("cr-save").onclick = () => {
-          const v = rows.filter(r => r.term.trim() && r.definition.trim());
-          if (!title.trim() || v.length < 2) return;
-          addSetAndOpen({
-            id: "custom-" + Date.now(),
-            title: title.trim(),
-            category: category.trim() || "General",
-            cards: v.map((c, idx) => ({ id: "c-" + Date.now() + "-" + idx, term: c.term.trim(), definition: c.definition.trim() }))
-          });
-        };
-
-        function updateSaveBtn() {
-          const v = rows.filter(r => r.term.trim() && r.definition.trim());
-          const btn = document.getElementById("cr-save");
-          btn.textContent = "Save Set (" + v.length + ")";
-          if (!title.trim() || v.length < 2) btn.classList.add("disabled");
-          else btn.classList.remove("disabled");
-        }
-      }
-      draw();
-    }
-
-    function renderGenerator(root) {
-      let topicKey = "spanish";
-      let cardCount = 6;
-      let customTopic = "";
-
-      root.innerHTML = `
-        <div class="section" style="display:flex;flex-direction:column;gap:14px;">
-          <div class="grid-2">
-            <div id="gen-topic-host">
-              <span class="label">Curated Preset Topic</span>
-            </div>
-            <div>
-              <span class="label">Card Count</span>
-              <div class="row-left">
-                <div role="button" tabindex="0" class="btn sm gen-cnt" data-c="4">4 Cards</div>
-                <div role="button" tabindex="0" class="btn primary sm gen-cnt" data-c="6">6 Cards</div>
-                <div role="button" tabindex="0" class="btn sm gen-cnt" data-c="8">8 Cards</div>
-              </div>
-            </div>
-          </div>
-          <div id="gen-custom-host">
-            <span class="label">Or Custom Topic Name</span>
-          </div>
-          <div class="row" style="justify-content:flex-end;">
-            <div role="button" tabindex="0" class="btn sm" id="gen-cancel">Cancel</div>
-            <div role="button" tabindex="0" class="btn primary sm" id="gen-run">Generate &amp; Open Set</div>
-          </div>
-        </div>
-      `;
-
-      const topicSel = mountSelect(document.getElementById("gen-topic-host"), {
-        fullWidth: true,
-        value: topicKey,
-        options: [
-          { value: "spanish", label: "Spanish Everyday Essentials" },
-          { value: "physics", label: "Classical Mechanics Laws" },
-          { value: "history", label: "Constitutional Milestones" },
-          { value: "computing", label: "Data Structures & Big-O" }
-        ]
-      });
-      const customInp = mountInput(document.getElementById("gen-custom-host"), { placeholder: "Leave blank to use preset topic above" });
-      topicSel.onchange = (e) => { topicKey = e.target.value; };
-      customInp.oninput = (e) => { customTopic = e.target.value; };
-      root.querySelectorAll(".gen-cnt").forEach(btn => {
-        btn.onclick = () => {
-          cardCount = Number(btn.dataset.c);
-          root.querySelectorAll(".gen-cnt").forEach(b => b.classList.remove("primary"));
-          btn.classList.add("primary");
-        };
-      });
-      document.getElementById("gen-cancel").onclick = () => navigate("home");
-      document.getElementById("gen-run").onclick = () => {
-        const trimmed = customTopic.trim();
-        if (trimmed) {
-          const cards = Array.from({ length: cardCount }, (_, i) => ({
-            id: "gen-" + Date.now() + "-" + i,
-            term: trimmed + " Concept " + (i + 1),
-            definition: "Core principle #" + (i + 1) + " applied to " + trimmed
-          }));
-          addSetAndOpen({ id: "gen-set-" + Date.now(), title: trimmed, category: "Generated", cards });
-          return;
-        }
-        const tpl = APP_EMBED.templates[topicKey] || APP_EMBED.templates.spanish;
-        const cards = tpl.cards.slice(0, cardCount).map((c, i) => ({
-          id: "tpl-" + Date.now() + "-" + i,
-          term: c.term,
-          definition: c.definition
-        }));
-        addSetAndOpen({ id: "tpl-set-" + Date.now(), title: tpl.title, category: tpl.category, cards });
-      };
-    }
-
-    function renderShare(root, activeSet) {
-      let exportId = activeSet.id;
-      root.innerHTML = `
-        <div class="section" style="display:flex;flex-direction:column;gap:16px;">
-          <div class="panel-box">
-            <div class="row">
-              <strong style="font-size:14px;">Export Compressed Set Code (SS2)</strong>
-              <span class="badge" id="sh-meta">...</span>
-            </div>
-            <div id="sh-sel-host">
-              <span class="label">Study Set to Export</span>
-            </div>
-            <div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;">
-              <div id="sh-code-host" style="flex:1;min-width:220px;">
-                <span class="label">Copyable Compressed Code</span>
-              </div>
-              <div role="button" tabindex="0" class="btn primary sm" id="sh-copy">Copy Code</div>
-            </div>
-          </div>
-
-          <div class="panel-box">
-            <div class="row">
-              <strong style="font-size:14px;">Import Study Set from Code</strong>
-              <span class="badge primary" id="sh-preview" style="display:none;"></span>
-            </div>
-            <div id="sh-in-host">
-              <span class="label">Paste Set Code (SS2: or STUDYSET1:)</span>
-            </div>
-            <div id="sh-err" class="err-text" style="display:none;"></div>
-            <div class="row">
-              <div role="button" tabindex="0" class="btn sm" id="sh-back">Back to Home</div>
-              <div class="row-left">
-                <div role="button" tabindex="0" class="btn sm" id="sh-clear">Clear</div>
-                <div role="button" tabindex="0" class="btn primary sm" id="sh-imp">Import &amp; Open Set</div>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-
-      const selEl = mountSelect(document.getElementById("sh-sel-host"), {
-        fullWidth: true,
-        value: exportId,
-        options: state.sets.map(s => ({ value: s.id, label: s.title + " (" + s.cards.length + " cards)" }))
-      });
-      const codeEl = mountInput(document.getElementById("sh-code-host"), { id: "sh-code", className: "mono", readOnly: true });
-      const inEl = mountInput(document.getElementById("sh-in-host"), { id: "sh-in", className: "mono", placeholder: "Paste SS2:... or STUDYSET1:... code from a classmate" });
-
-      async function updateExport() {
-        const target = state.sets.find(s => s.id === exportId) || activeSet;
-        const code = await encodeSetCode(target);
-        codeEl.value = code;
-        document.getElementById("sh-meta").textContent = target.cards.length + " cards · " + code.length + " chars";
-      }
-      updateExport();
-
-      selEl.onchange = (e) => { exportId = e.target.value; updateExport(); };
-      document.getElementById("sh-copy").onclick = async () => {
-        const ok = await copyToClipboard(codeEl.value);
-        if (ok) {
-          const btn = document.getElementById("sh-copy");
-          btn.textContent = "Copied Code";
-          setTimeout(() => { btn.textContent = "Copy Code"; }, 2000);
-        }
-      };
-
-      const prevEl = document.getElementById("sh-preview");
-      const errEl = document.getElementById("sh-err");
-
-      inEl.oninput = async () => {
-        errEl.style.display = "none";
-        if (!inEl.value.trim()) { prevEl.style.display = "none"; return; }
-        const res = await decodeSetCode(inEl.value);
-        if (res.ok) {
-          prevEl.style.display = "inline-flex";
-          prevEl.textContent = "Ready: " + res.set.title + " (" + res.set.cards.length + " cards)";
-        } else {
-          prevEl.style.display = "none";
-        }
-      };
-
-      document.getElementById("sh-clear").onclick = () => {
-        inEl.value = "";
-        prevEl.style.display = "none";
-        errEl.style.display = "none";
-      };
-      document.getElementById("sh-back").onclick = () => navigate("home");
-      document.getElementById("sh-imp").onclick = async () => {
-        const res = await decodeSetCode(inEl.value);
-        if (!res.ok) {
-          errEl.textContent = res.error;
-          errEl.style.display = "block";
-          return;
-        }
-        addSetAndOpen(res.set);
-      };
-    }
-
-    function renderChallengeHub(root) {
-      root.innerHTML = `
-        <div class="section" style="display:flex;flex-direction:column;gap:14px;">
-          <div class="panel-box">
-            <div class="row">
-              <strong style="font-size:14px;">Accept an Async Friend Challenge (SC1)</strong>
-              <span class="badge">Includes Set + Score + Time</span>
-            </div>
-            <p class="muted" style="margin:0;">
-              Paste a friend's <span class="mono">SC1:</span> challenge code below. It automatically imports their study set, sets matching difficulty, and launches the mode so you can beat their run.
-            </p>
-            <div id="ch-in-host">
-              <span class="label">Friend's Challenge Code</span>
-            </div>
-            <div id="ch-prev" style="display:none;padding:10px;border-radius:8px;border:1px solid #93c5fd;background:#eff6ff;font-size:12px;"></div>
-            <div id="ch-err" class="err-text" style="display:none;"></div>
-            <div class="row">
-              <div role="button" tabindex="0" class="btn sm" id="ch-back">Back to Home</div>
-              <div role="button" tabindex="0" class="btn primary sm" id="ch-launch">Load Set &amp; Accept Challenge</div>
-            </div>
-          </div>
-        </div>
-      `;
-
-      const inEl = mountInput(document.getElementById("ch-in-host"), { id: "ch-in", className: "mono", placeholder: "Paste SC1:... code here" });
-      const prevEl = document.getElementById("ch-prev");
-      const errEl = document.getElementById("ch-err");
-
-      inEl.oninput = async () => {
-        errEl.style.display = "none";
-        if (!inEl.value.trim()) { prevEl.style.display = "none"; return; }
-        const res = await decodeChallengeCode(inEl.value);
-        if (res.ok) {
-          const c = res.challenge;
-          prevEl.style.display = "block";
-          prevEl.innerHTML = "<strong>Challenger:</strong> " + esc(c.challenger) +
-            " · <strong>Set:</strong> " + esc(res.set.title) + " (" + res.set.cards.length + " cards)" +
-            " · <strong>Target:</strong> " + (c.mode === "matching" ? c.timeSec.toFixed(1) + "s" : c.score + " pts in " + c.timeSec.toFixed(1) + "s");
-        } else {
-          prevEl.style.display = "none";
-        }
-      };
-
-      document.getElementById("ch-back").onclick = () => navigate("home");
-      document.getElementById("ch-launch").onclick = async () => {
-        const res = await decodeChallengeCode(inEl.value);
-        if (!res.ok) {
-          errEl.textContent = res.error;
-          errEl.style.display = "block";
-          return;
-        }
-        state.sets = [res.set, ...state.sets];
-        state.activeSetId = res.set.id;
-        state.difficulty = res.challenge.difficulty;
-        state.activeChallenge = res.challenge;
-        savePersisted();
-        navigate(res.challenge.mode);
-      };
-    }
-
-    function renderBattle(root, set) {
-      const totalRounds = state.difficulty === "easy" ? 6 : state.difficulty === "medium" ? 8 : 10;
-      const pool = shuffle(set.cards);
-      const questions = Array.from({ length: totalRounds }, (_, i) => {
-        const card = pool[i % pool.length];
-        const prompt = state.swapSides ? card.definition : card.term;
-        const correct = state.swapSides ? card.term : card.definition;
-        const distractors = shuffle(
-          set.cards.filter(c => c.id !== card.id).map(c => state.swapSides ? c.term : c.definition)
-        ).slice(0, 3);
-        return { prompt, correct, options: shuffle([correct, ...distractors]) };
-      });
-
-      let qIdx = 0;
-      let p1Score = 0;
-      let p2Score = 0;
-      let locked = { p1: false, p2: false };
-      let banner = null;
-      let finished = false;
-      let timer = null;
-
-      function nextRound() {
-        if (qIdx + 1 >= questions.length) {
-          finished = true;
-        } else {
-          qIdx++;
-          locked = { p1: false, p2: false };
-          banner = null;
-        }
+        fc.onclick = b2.onclick = () => { flip = !flip; draw(); };
+        b1.onclick = () => { i = (i - 1 + dk.length) % dk.length; flip = false; draw(); };
+        b3.onclick = () => { i = (i + 1) % dk.length; flip = false; draw(); };
+        b4.onclick = () => { dk = shuf(dk); i = 0; flip = false; draw(); };
+        body.append(fc, bar);
         draw();
       }
 
-      function pick(player, opt) {
-        if (finished || banner !== null) return;
-        if (player === 1 && locked.p1) return;
-        if (player === 2 && locked.p2) return;
-        const q = questions[qIdx];
-        if (opt === q.correct) {
-          if (player === 1) p1Score += 10;
-          else p2Score += 10;
-          banner = { ok: true, text: "Player " + player + " buzzed first! (" + q.correct + ")" };
-          draw();
-          timer = setTimeout(nextRound, 950);
-        } else {
-          if (player === 1) locked.p1 = true;
-          else locked.p2 = true;
-          if (locked.p1 && locked.p2) {
-            banner = { ok: false, text: "Both missed! Answer: " + q.correct };
-            draw();
-            timer = setTimeout(nextRound, 1100);
-          } else {
-            draw();
-          }
-        }
-      }
-
-      function onKey(e) {
-        if (finished || banner !== null) return;
-        const q = questions[qIdx];
-        const p1Keys = ["1", "2", "3", "4"];
-        const p2Keys = ["7", "8", "9", "0"];
-        const i1 = p1Keys.indexOf(e.key);
-        if (i1 !== -1 && q.options[i1]) { e.preventDefault(); pick(1, q.options[i1]); return; }
-        const i2 = p2Keys.indexOf(e.key);
-        if (i2 !== -1 && q.options[i2]) { e.preventDefault(); pick(2, q.options[i2]); }
-      }
-      window.addEventListener("keydown", onKey);
-      state.cleanup = () => {
-        window.removeEventListener("keydown", onKey);
-        if (timer) clearTimeout(timer);
-      };
-
-      function draw() {
-        if (finished) {
-          const outcome = p1Score > p2Score ? "Player 1 Wins the Battle!" : p2Score > p1Score ? "Player 2 Wins the Battle!" : "Tie Game!";
-          root.innerHTML = `
-            <div class="section" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
-              <span class="badge primary">2-Player Local Battle Complete</span>
-              <div style="font-size:22px;font-weight:700;">${outcome}</div>
-              <div class="row-left" style="gap:20px;font-weight:600;">
-                <span style="color:var(--primary);">Player 1: ${p1Score} pts</span>
-                <span>Player 2: ${p2Score} pts</span>
-              </div>
-              <div role="button" tabindex="0" class="btn primary sm" id="bt-rematch">Rematch</div>
-            </div>
-          `;
-          document.getElementById("bt-rematch").onclick = () => renderBattle(root, set);
-          return;
-        }
-
-        const q = questions[qIdx];
-        const p2Keys = ["7", "8", "9", "0"];
-        root.innerHTML = `
-          <div class="section" style="display:flex;flex-direction:column;gap:14px;">
-            <div class="row">
-              <div class="row-left"><span class="badge primary">P1: ${p1Score}</span><span class="muted">Keys 1–4</span></div>
-              <span class="muted">Round ${qIdx + 1} / ${questions.length}</span>
-              <div class="row-left"><span class="muted">Keys 7–0</span><span class="badge">P2: ${p2Score}</span></div>
-            </div>
-            <div class="panel-box" style="text-align:center;">
-              <span class="muted" style="text-transform:uppercase;letter-spacing:0.05em;">First correct tap scores +10</span>
-              <div style="font-size:18px;font-weight:700;">${esc(q.prompt)}</div>
-              ${banner ? '<div class="' + (banner.ok ? 'ok-text' : 'err-text') + '">' + esc(banner.text) + '</div>' : ''}
-            </div>
-            <div class="grid-2">
-              <div class="battle-panel p1 ${locked.p1 ? "locked" : ""}">
-                <div class="row"><strong style="font-size:12px;color:var(--primary);">Player 1 ${locked.p1 ? "(Locked out)" : ""}</strong><span class="muted">${p1Score} pts</span></div>
-                ${q.options.map((opt, idx) => `
-                  <div role="button" tabindex="0" class="btn sm p1-opt ${(locked.p1 || banner !== null) ? "disabled" : ""}" data-opt="${esc(opt)}" style="justify-content:flex-start;text-align:left;">
-                    <span class="mono muted">${idx + 1}.</span> ${esc(opt)}
-                  </div>
-                `).join("")}
-              </div>
-              <div class="battle-panel ${locked.p2 ? "locked" : ""}">
-                <div class="row"><strong style="font-size:12px;">Player 2 ${locked.p2 ? "(Locked out)" : ""}</strong><span class="muted">${p2Score} pts</span></div>
-                ${q.options.map((opt, idx) => `
-                  <div role="button" tabindex="0" class="btn sm p2-opt ${(locked.p2 || banner !== null) ? "disabled" : ""}" data-opt="${esc(opt)}" style="justify-content:flex-start;text-align:left;">
-                    <span class="mono muted">${p2Keys[idx]}.</span> ${esc(opt)}
-                  </div>
-                `).join("")}
-              </div>
-            </div>
-          </div>
-        `;
-
-        root.querySelectorAll(".p1-opt").forEach(btn => { btn.onclick = () => pick(1, btn.dataset.opt); });
-        root.querySelectorAll(".p2-opt").forEach(btn => { btn.onclick = () => pick(2, btn.dataset.opt); });
-      }
-      draw();
-    }
-
-    function renderFlashcards(root, set) {
-      let deck = set.cards.slice();
-      let idx = 0;
-      let flipped = false;
-      const known = new Set();
-
-      function draw() {
-        const cur = deck[idx] || deck[0];
-        const front = state.swapSides ? cur.definition : cur.term;
-        const back = state.swapSides ? cur.term : cur.definition;
-        const pct = Math.round((known.size / deck.length) * 100);
-        const sideLabel = flipped ? (state.swapSides ? "Term" : "Definition") : (state.swapSides ? "Definition" : "Term");
-
-        root.innerHTML = `
-          <div class="section">
-            <div class="row">
-              <span class="muted">Card ${idx + 1} of ${deck.length} · Mastered ${known.size}/${deck.length}</span>
-              <div role="button" tabindex="0" class="btn sm" id="fc-shuf">Shuffle</div>
-            </div>
-            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-            <div role="button" tabindex="0" class="flashcard-box" id="fc-card">
-              <span class="badge">${sideLabel}</span>
-              <div class="flashcard-text">${esc(flipped ? back : front)}</div>
-              <span class="muted" style="margin-top:14px;">Click card to flip</span>
-            </div>
-            <div class="row">
-              <div role="button" tabindex="0" class="btn sm" id="fc-prev">Previous</div>
-              <div role="button" tabindex="0" class="btn sm ${known.has(cur.id) ? "primary" : ""}" id="fc-know">${known.has(cur.id) ? "Mastered ✓" : "Mark Mastered"}</div>
-              <div role="button" tabindex="0" class="btn sm" id="fc-next">Next</div>
-            </div>
-          </div>
-        `;
-
-        document.getElementById("fc-shuf").onclick = () => { deck = shuffle(deck); idx = 0; flipped = false; draw(); };
-        document.getElementById("fc-card").onclick = () => { flipped = !flipped; draw(); };
-        document.getElementById("fc-prev").onclick = () => { flipped = false; idx = (idx - 1 + deck.length) % deck.length; draw(); };
-        document.getElementById("fc-next").onclick = () => { flipped = false; idx = (idx + 1) % deck.length; draw(); };
-        document.getElementById("fc-know").onclick = () => {
-          if (known.has(cur.id)) known.delete(cur.id);
-          else known.add(cur.id);
-          draw();
+      if (m === 'test') {
+        const qs = shuf(s.cards).slice(0, diff === 'easy' ? Math.min(5, s.cards.length) : s.cards.length);
+        $('arenaTitle').textContent = 'Practice Test — ' + s.title;
+        $('arenaStats').textContent = qs.length + ' Questions';
+        qs.forEach((q, i) => {
+          const box = document.createElement('div');
+          box.style.cssText = 'margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid var(--border)';
+          const h = document.createElement('strong');
+          h.textContent = (i + 1) + '. ' + q.t;
+          box.appendChild(h);
+          shuf([q.d, ...shuf(s.cards.filter(c => c.t !== q.t)).slice(0, 3).map(c => c.d)]).forEach(o => {
+            const lb = document.createElement('label');
+            lb.style.cssText = 'display:block;margin:6px 0;cursor:pointer';
+            const inp = document.createElement('input');
+            inp.type = 'radio';
+            inp.name = 'q' + i;
+            inp.value = o;
+            inp.style.width = 'auto';
+            lb.append(inp, ' ' + o);
+            box.appendChild(lb);
+          });
+          body.appendChild(box);
+        });
+        const sub = document.createElement('button');
+        sub.className = 'btn-navy';
+        sub.textContent = 'Submit Test';
+        const res = document.createElement('div');
+        sub.onclick = () => {
+          let sc = 0;
+          qs.forEach((q, i) => {
+            const p = document.querySelector('input[name="q' + i + '"]:checked');
+            if (p && p.value === q.d) sc++;
+          });
+          res.className = 'card';
+          res.style.cssText = 'margin-top:12px;background:#FFFDF5;border-color:var(--gold);font-weight:700';
+          res.textContent = 'Score: ' + sc + ' / ' + qs.length + ' (' + Math.round(sc / qs.length * 100) + '%)';
         };
+        body.append(sub, res);
       }
-      draw();
-    }
 
-    function renderTest(root, set) {
-      const limit = state.difficulty === "easy" ? Math.min(5, set.cards.length) : state.difficulty === "medium" ? Math.min(8, set.cards.length) : set.cards.length;
-      const choiceCount = state.difficulty === "easy" ? 3 : 4;
-      const questions = shuffle(set.cards).slice(0, limit).map(card => {
-        const prompt = state.swapSides ? card.definition : card.term;
-        const correct = state.swapSides ? card.term : card.definition;
-        const pool = set.cards.filter(c => c.id !== card.id).map(c => state.swapSides ? c.term : c.definition);
-        const distractors = shuffle(pool).slice(0, choiceCount - 1);
-        return { prompt, correct, options: shuffle([correct, ...distractors]) };
-      });
-
-      let qIdx = 0;
-      let chosen = null;
-      let score = 0;
-      const startTime = performance.now();
-
-      function draw() {
-        if (qIdx >= questions.length) {
-          const elapsedSec = Number(((performance.now() - startTime) / 1000).toFixed(1));
-          const pct = Math.round((score / questions.length) * 100);
-          root.innerHTML = `
-            <div class="section" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
-              <span class="badge">Practice Test Complete</span>
-              <div style="font-size:22px;font-weight:700;">${score} / ${questions.length} (${pct}%) · ${elapsedSec.toFixed(1)}s</div>
-              ${buildChallengeShareHtml({ set, mode: "test", score, maxScore: questions.length, timeSec: elapsedSec })}
-              <div role="button" tabindex="0" class="btn primary sm" id="tst-retake">Retake Test</div>
-            </div>
-          `;
-          document.getElementById("tst-retake").onclick = () => renderTest(root, set);
-          return;
-        }
-
-        const q = questions[qIdx];
-        const pct = Math.round(((qIdx + 1) / questions.length) * 100);
-        root.innerHTML = `
-          <div class="section" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="row">
-              <span class="muted">Question ${qIdx + 1} of ${questions.length}</span>
-              <strong style="font-size:12px;">Score: ${score}</strong>
-            </div>
-            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-            <div style="font-size:18px;font-weight:600;padding:8px 0;">${esc(q.prompt)}</div>
-            <div class="grid-2">
-              ${q.options.map(opt => {
-                let cls = "btn tst-opt";
-                if (chosen !== null) {
-                  if (opt === q.correct) cls += " good";
-                  else if (opt === chosen) cls += " bad";
-                }
-                return '<div role="button" tabindex="0" class="' + cls + '" data-opt="' + esc(opt) + '" style="justify-content:flex-start;text-align:left;padding:12px;">' + esc(opt) + '</div>';
-              }).join("")}
-            </div>
-            ${chosen !== null ? '<div style="display:flex;justify-content:flex-end;"><div role="button" tabindex="0" class="btn primary sm" id="tst-next">' + (qIdx + 1 >= questions.length ? "Finish Test" : "Next Question") + '</div></div>' : ''}
-          </div>
-        `;
-
-        root.querySelectorAll(".tst-opt").forEach(btn => {
-          btn.onclick = () => {
-            if (chosen !== null) return;
-            chosen = btn.dataset.opt;
-            if (chosen === q.correct) score++;
-            draw();
-          };
+      if (m === 'matching') {
+        const sub = shuf(s.cards).slice(0, diff === 'easy' ? 4 : diff === 'medium' ? 6 : Math.min(8, s.cards.length));
+        let tiles = [];
+        sub.forEach((c, i) => {
+          tiles.push({ id: i, k: 't', txt: c.t }, { id: i, k: 'd', txt: c.d });
         });
-        const nextBtn = document.getElementById("tst-next");
-        if (nextBtn) nextBtn.onclick = () => { qIdx++; chosen = null; draw(); };
-      }
-      draw();
-    }
-
-    function renderMatching(root, set) {
-      const pairCount = state.difficulty === "easy" ? Math.min(4, set.cards.length) : state.difficulty === "medium" ? Math.min(6, set.cards.length) : Math.min(8, set.cards.length);
-      const picked = shuffle(set.cards).slice(0, pairCount);
-      const tiles = shuffle(picked.flatMap(c => [
-        { uid: "t-" + c.id, pairId: c.id, text: c.term, kind: "term" },
-        { uid: "d-" + c.id, pairId: c.id, text: c.definition, kind: "definition" }
-      ]));
-
-      let selectedUid = null;
-      const matched = new Set();
-      let wrongPair = null;
-      const startTime = performance.now();
-      let done = false;
-
-      const interval = setInterval(() => {
-        if (done) return;
-        const el = document.getElementById("mt-time");
-        if (el) el.textContent = "Time: " + ((performance.now() - startTime) / 1000).toFixed(1) + "s";
-      }, 100);
-      state.cleanup = () => clearInterval(interval);
-
-      function draw() {
-        if (done) {
-          clearInterval(interval);
-          const finalSec = Number(((performance.now() - startTime) / 1000).toFixed(1));
-          updateBestMatch(set.id, finalSec);
-          root.innerHTML = `
-            <div class="section" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
-              <div style="font-size:22px;font-weight:700;">Cleared in ${finalSec.toFixed(1)}s</div>
-              ${buildChallengeShareHtml({ set, mode: "matching", score: pairCount, maxScore: pairCount, timeSec: finalSec })}
-              <div role="button" tabindex="0" class="btn primary sm" id="mt-again">Play Again</div>
-            </div>
-          `;
-          document.getElementById("mt-again").onclick = () => renderMatching(root, getActiveSet());
-          return;
-        }
-
-        const curSet = getActiveSet();
-        root.innerHTML = `
-          <div class="section" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="row">
-              <div class="row-left">
-                <strong id="mt-time" style="font-size:14px;">Time: ${((performance.now() - startTime) / 1000).toFixed(1)}s</strong>
-                ${curSet.bestMatchTime !== undefined ? '<span class="badge">Best: ' + curSet.bestMatchTime.toFixed(1) + 's</span>' : ''}
-              </div>
-              <div role="button" tabindex="0" class="btn sm" id="mt-new">New Round</div>
-            </div>
-            <div class="grid-4">
-              ${tiles.map(t => {
-                let cls = "tile mt-tile";
-                if (matched.has(t.pairId)) cls += " matched";
-                else if (selectedUid === t.uid) cls += " selected";
-                else if (wrongPair && wrongPair.includes(t.uid)) cls += " wrong";
-                return '<div role="button" tabindex="0" class="' + cls + '" data-uid="' + esc(t.uid) + '">' + esc(t.text) + '</div>';
-              }).join("")}
-            </div>
-          </div>
-        `;
-
-        document.getElementById("mt-new").onclick = () => renderMatching(root, curSet);
-        root.querySelectorAll(".mt-tile").forEach(el => {
+        tiles = shuf(tiles);
+        let sel = null, done = 0, sc = 0, sec = 0;
+        $('arenaTitle').textContent = 'Speed Matching — ' + s.title;
+        const upd = () => {
+          $('arenaStats').textContent = 'Time: ' + sec + 's | Score: ' + sc + ' | Best: ' + (s.best ? s.best + 's' : 'None') + (targetChal ? ' | Target: ' + targetChal : '');
+        };
+        upd();
+        const tm = setInterval(() => { sec++; upd(); }, 1000);
+        timers.push(tm);
+        const g = document.createElement('div');
+        g.className = 'match-grid';
+        tiles.forEach(t => {
+          const el = document.createElement('div');
+          el.className = 'mtile';
+          el.textContent = t.txt;
           el.onclick = () => {
-            const tile = tiles.find(x => x.uid === el.dataset.uid);
-            if (!tile || matched.has(tile.pairId) || wrongPair || done) return;
-            if (!selectedUid) { selectedUid = tile.uid; draw(); return; }
-            if (selectedUid === tile.uid) { selectedUid = null; draw(); return; }
-            const first = tiles.find(x => x.uid === selectedUid);
-            if (first && first.pairId === tile.pairId && first.kind !== tile.kind) {
-              matched.add(tile.pairId);
-              selectedUid = null;
-              if (matched.size === pairCount) done = true;
-              draw();
+            if (el.classList.contains('ok') || (sel && sel.el === el)) return;
+            el.classList.add('sel');
+            if (!sel) {
+              sel = { t, el };
             } else {
-              wrongPair = [first.uid, tile.uid];
-              selectedUid = null;
-              draw();
-              setTimeout(() => { wrongPair = null; if (!done) draw(); }, 450);
-            }
-          };
-        });
-      }
-      draw();
-    }
-
-    function renderMemory(root, set) {
-      const pairCount = state.difficulty === "easy" ? Math.min(4, set.cards.length) : state.difficulty === "medium" ? Math.min(6, set.cards.length) : Math.min(8, set.cards.length);
-      const picked = shuffle(set.cards).slice(0, pairCount);
-      const cards = shuffle(picked.flatMap(c => [
-        { uid: "m-t-" + c.id, pairId: c.id, text: c.term },
-        { uid: "m-d-" + c.id, pairId: c.id, text: c.definition }
-      ]));
-
-      let flipped = [];
-      const solved = new Set();
-      let moves = 0;
-
-      function draw() {
-        const allSolved = solved.size === pairCount;
-        root.innerHTML = `
-          <div class="section" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="row">
-              <strong style="font-size:14px;">Pairs: ${solved.size}/${pairCount} · Moves: ${moves}</strong>
-              <div role="button" tabindex="0" class="btn sm" id="mem-reset">Reset Board</div>
-            </div>
-            <div class="grid-4">
-              ${cards.map(c => {
-                const isSol = solved.has(c.pairId);
-                const rev = isSol || flipped.includes(c.uid);
-                let cls = "tile mem-tile";
-                if (rev && !isSol) cls += " selected";
-                return '<div role="button" tabindex="0" class="' + cls + '" style="' + (isSol ? 'background:var(--muted);' : '') + '" data-uid="' + esc(c.uid) + '">' + esc(rev ? c.text : "?") + '</div>';
-              }).join("")}
-            </div>
-            ${allSolved ? '<div class="row"><span class="ok-text">All pairs matched in ' + moves + ' moves!</span><div role="button" tabindex="0" class="btn primary sm" id="mem-again">Play Again</div></div>' : ''}
-          </div>
-        `;
-
-        document.getElementById("mem-reset").onclick = () => renderMemory(root, set);
-        const again = document.getElementById("mem-again");
-        if (again) again.onclick = () => renderMemory(root, set);
-
-        root.querySelectorAll(".mem-tile").forEach(el => {
-          el.onclick = () => {
-            const tile = cards.find(x => x.uid === el.dataset.uid);
-            if (!tile || solved.has(tile.pairId) || flipped.includes(tile.uid) || flipped.length >= 2) return;
-            flipped.push(tile.uid);
-            draw();
-            if (flipped.length === 2) {
-              moves++;
-              const t1 = cards.find(x => x.uid === flipped[0]);
-              const t2 = cards.find(x => x.uid === flipped[1]);
-              if (t1 && t2 && t1.pairId === t2.pairId) {
-                setTimeout(() => { solved.add(t1.pairId); flipped = []; draw(); }, 350);
+              if (sel.t.id === t.id && sel.t.k !== t.k) {
+                el.classList.replace('sel', 'ok');
+                sel.el.classList.replace('sel', 'ok');
+                sc += 100;
+                done++;
+                sel = null;
+                upd();
+                if (done === sub.length) {
+                  clearInterval(tm);
+                  if (!s.best || sec < s.best) { s.best = sec; save(); }
+                  lastChal = 'Player:' + sc + ':' + sec + 's';
+                  const bn = document.createElement('div');
+                  bn.className = 'card';
+                  bn.style.cssText = 'margin-top:12px;background:#FFFDF5;border-color:var(--gold);font-weight:700';
+                  bn.textContent = 'Cleared in ' + sec + 's! Score: ' + sc + ' | Challenge Code: ' + lastChal;
+                  body.appendChild(bn);
+                }
               } else {
-                setTimeout(() => { flipped = []; draw(); }, 750);
+                sc = Math.max(0, sc - 20);
+                const p = sel.el;
+                el.classList.add('bad');
+                p.classList.add('bad');
+                sel = null;
+                upd();
+                setTimeout(() => {
+                  el.classList.remove('sel', 'bad');
+                  p.classList.remove('sel', 'bad');
+                }, 450);
               }
             }
           };
+          g.appendChild(el);
         });
-      }
-      draw();
-    }
-
-    function renderRecall(root, set) {
-      const deck = shuffle(set.cards);
-      let idx = 0;
-      let feedback = null;
-      let score = 0;
-
-      function draw() {
-        const cur = deck[idx] || deck[0];
-        const prompt = state.swapSides ? cur.definition : cur.term;
-        const expected = state.swapSides ? cur.term : cur.definition;
-
-        root.innerHTML = `
-          <div class="section" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="row">
-              <span class="muted">Item ${idx + 1} of ${deck.length}</span>
-              <span class="muted">Correct: ${score}</span>
-            </div>
-            <div class="panel-box">
-              <span class="muted">Prompt</span>
-              <div style="font-size:18px;font-weight:600;">${esc(prompt)}</div>
-            </div>
-            <div id="rc-in-host">
-              <span class="label">Your Answer</span>
-            </div>
-            ${feedback === null ? `
-              <div class="row" style="justify-content:flex-end;">
-                <div role="button" tabindex="0" class="btn sm" id="rc-rev">Reveal</div>
-                <div role="button" tabindex="0" class="btn primary sm" id="rc-chk">Check Answer</div>
-              </div>
-            ` : `
-              <div class="row">
-                <span class="${feedback === "correct" ? "ok-text" : "err-text"}">${feedback === "correct" ? "Correct: " + esc(expected) : "Expected: " + esc(expected)}</span>
-                <div role="button" tabindex="0" class="btn primary sm" id="rc-next">Next</div>
-              </div>
-            `}
-          </div>
-        `;
-
-        const inp = mountInput(document.getElementById("rc-in-host"), {
-          id: "rc-in",
-          placeholder: "Type matching term or definition...",
-          disabled: feedback !== null
-        });
-        if (feedback === null) {
-          inp.focus();
-          inp.onkeydown = (e) => { if (e.key === "Enter") check(); };
-          document.getElementById("rc-rev").onclick = () => { feedback = "incorrect"; draw(); };
-          document.getElementById("rc-chk").onclick = check;
-        } else {
-          document.getElementById("rc-next").onclick = () => { idx = (idx + 1) % deck.length; feedback = null; draw(); };
-        }
-
-        function check() {
-          const val = inp.value;
-          if (!val.trim()) return;
-          const nIn = normalizeText(val);
-          const nEx = normalizeText(expected);
-          const match = state.difficulty === "hard"
-            ? val.trim().toLowerCase() === expected.trim().toLowerCase()
-            : nIn === nEx || (nIn.length >= 3 && nEx.includes(nIn));
-          if (match) { feedback = "correct"; score++; }
-          else { feedback = "incorrect"; }
-          draw();
-        }
-      }
-      draw();
-    }
-
-    function renderGravity(root, set) {
-      const speed = state.difficulty === "easy" ? 28 : state.difficulty === "medium" ? 42 : 60;
-      const spawnInt = state.difficulty === "easy" ? 4.0 : state.difficulty === "medium" ? 3.0 : 2.3;
-      const width = 760;
-      const height = 300;
-      let asteroids = [];
-      let nextId = 1;
-      let score = 0;
-      let lives = 3;
-      let paused = false;
-      let gameOver = false;
-      let spawnTimer = 0;
-      let lastTime = performance.now();
-      let rafId = null;
-
-      function spawnOne() {
-        const card = set.cards[Math.floor(Math.random() * set.cards.length)];
-        asteroids.push({
-          id: nextId++,
-          card,
-          x: 110 + Math.random() * (width - 220),
-          y: 26
-        });
-      }
-      spawnOne();
-
-      root.innerHTML = `
-        <div>
-          <div class="gravity-stage">
-            <div style="position:absolute;top:10px;right:12px;">
-              <div role="button" tabindex="0" class="btn sm" id="gv-pause">Pause</div>
-            </div>
-            <svg id="gv-svg" width="100%" height="${height}" viewBox="0 0 ${width} ${height}" style="display:block;"></svg>
-          </div>
-          <div class="readout-bar">
-            <div><div class="muted">Score</div><strong id="gv-score">0</strong></div>
-            <div><div class="muted">Shields</div><strong id="gv-lives">3 / 3</strong></div>
-          </div>
-          <div class="section" id="gv-ctrl">
-            <span class="label">${state.swapSides ? "Type Matching Term" : "Type Matching Definition"}</span>
-          </div>
-        </div>
-      `;
-
-      const svg = document.getElementById("gv-svg");
-      const inp = document.createElement("input");
-      inp.type = "text";
-      inp.id = "gv-in";
-      inp.placeholder = "Type answer before capsule hits ground...";
-      document.getElementById("gv-ctrl").appendChild(inp);
-      inp.focus();
-
-      document.getElementById("gv-pause").onclick = () => {
-        paused = !paused;
-        document.getElementById("gv-pause").textContent = paused ? "Resume" : "Pause";
-        lastTime = performance.now();
-      };
-
-      inp.oninput = () => {
-        const norm = normalizeText(inp.value);
-        if (!norm) return;
-        const hitIdx = asteroids.findIndex(a => {
-          const target = state.swapSides ? a.card.term : a.card.definition;
-          return normalizeText(target) === norm;
-        });
-        if (hitIdx !== -1) {
-          asteroids.splice(hitIdx, 1);
-          score += 10;
-          document.getElementById("gv-score").textContent = String(score);
-          inp.value = "";
-        }
-      };
-
-      function drawSvg() {
-        const capsules = asteroids.map(a => {
-          const label = state.swapSides ? a.card.definition : a.card.term;
-          const boxW = Math.min(width - 40, Math.max(100, label.length * 8 + 26));
-          return `
-            <g>
-              <rect x="${a.x - boxW / 2}" y="${a.y - 14}" width="${boxW}" height="28" rx="14" fill="#FBF6E8" stroke="#1B365D" stroke-width="1.5" />
-              <text x="${a.x}" y="${a.y + 4}" text-anchor="middle" font-size="12" fill="#0F243E">${esc(label)}</text>
-            </g>
-          `;
-        }).join("");
-
-        svg.innerHTML = `
-          <line x1="16" y1="${height - 14}" x2="${width - 16}" y2="${height - 14}" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4" />
-          ${capsules}
-        `;
+        body.appendChild(g);
       }
 
-      function tick(now) {
-        const dt = Math.min((now - lastTime) / 1000, 0.1);
-        lastTime = now;
+      if (m === 'memory') {
+        const sub = shuf(s.cards).slice(0, diff === 'easy' ? 3 : diff === 'medium' ? 5 : Math.min(6, s.cards.length));
+        let dk = [];
+        sub.forEach((c, i) => {
+          dk.push({ id: i, txt: c.t }, { id: i, txt: c.d });
+        });
+        dk = shuf(dk);
+        let open = [], mv = 0, ok = 0;
+        $('arenaTitle').textContent = 'Memory Flip — ' + s.title;
+        $('arenaStats').textContent = 'Moves: 0';
+        const g = document.createElement('div');
+        g.className = 'match-grid';
+        dk.forEach(it => {
+          const el = document.createElement('div');
+          el.className = 'mtile';
+          el.textContent = '?';
+          el.onclick = () => {
+            if (open.length === 2 || el.dataset.ok || open.some(o => o.el === el)) return;
+            el.textContent = it.txt;
+            el.classList.add('sel');
+            open.push({ el, it });
+            if (open.length === 2) {
+              mv++;
+              $('arenaStats').textContent = 'Moves: ' + mv;
+              const [a, b] = open;
+              if (a.it.id === b.it.id) {
+                a.el.dataset.ok = b.el.dataset.ok = '1';
+                a.el.classList.replace('sel', 'ok');
+                b.el.classList.replace('sel', 'ok');
+                open = [];
+                ok++;
+                if (ok === sub.length) $('arenaStats').textContent = 'Won in ' + mv + ' moves!';
+              } else {
+                setTimeout(() => {
+                  a.el.textContent = '?';
+                  b.el.textContent = '?';
+                  a.el.classList.remove('sel');
+                  b.el.classList.remove('sel');
+                  open = [];
+                }, 650);
+              }
+            }
+          };
+          g.appendChild(el);
+        });
+        body.appendChild(g);
+      }
 
-        if (!paused && !gameOver) {
-          spawnTimer += dt;
-          if (spawnTimer >= spawnInt || asteroids.length === 0) {
-            spawnTimer = 0;
-            if (asteroids.length < 4) spawnOne();
+      if (m === 'recall') {
+        const dk = shuf(s.cards);
+        let i = 0, sc = 0;
+        $('arenaTitle').textContent = 'Written Recall — ' + s.title;
+        const draw = () => {
+          body.innerHTML = '';
+          if (i >= dk.length) {
+            const h = document.createElement('h3');
+            h.textContent = 'Complete! Score: ' + sc + ' / ' + dk.length;
+            body.appendChild(h);
+            return;
           }
-          const groundY = height - 18;
-          let missed = 0;
-          asteroids = asteroids.filter(a => {
-            a.y += speed * dt;
-            if (a.y >= groundY) { missed++; return false; }
-            return true;
-          });
-          if (missed > 0) {
-            lives = Math.max(0, lives - missed);
-            document.getElementById("gv-lives").textContent = lives + " / 3";
-            if (lives === 0) {
-              gameOver = true;
-              document.getElementById("gv-ctrl").innerHTML = `
-                <div class="row">
-                  <span class="err-text">Shields depleted! Final score: ${score}</span>
-                  <div role="button" tabindex="0" class="btn primary sm" id="gv-restart">Restart Gravity</div>
-                </div>
-              `;
-              document.getElementById("gv-restart").onclick = () => renderGravity(root, set);
+          $('arenaStats').textContent = 'Card ' + (i + 1) + '/' + dk.length + ' | Score: ' + sc;
+          const p = document.createElement('p');
+          p.style.fontSize = '1.15rem';
+          p.textContent = 'Definition: ' + dk[i].d;
+          const inp = document.createElement('input');
+          inp.placeholder = 'Type the matching term...';
+          const row = document.createElement('div');
+          row.className = 'row';
+          const b1 = document.createElement('button'); b1.className = 'btn-navy'; b1.textContent = 'Check';
+          const b2 = document.createElement('button'); b2.className = 'btn-outline'; b2.textContent = 'Skip';
+          const fb = document.createElement('div');
+          fb.style.cssText = 'margin-top:10px;font-weight:700;color:var(--danger)';
+          const chk = () => {
+            if (inp.value.trim().toLowerCase() === dk[i].t.toLowerCase()) { sc++; i++; draw(); }
+            else fb.textContent = 'Expected: ' + dk[i].t;
+          };
+          b1.onclick = chk;
+          inp.onkeydown = e => { if (e.key === 'Enter') chk(); };
+          b2.onclick = () => { i++; draw(); };
+          row.append(b1, b2);
+          body.append(p, inp, row, fb);
+          inp.focus();
+        };
+        draw();
+      }
+
+      if (m === 'tf') {
+        let tl = diff === 'easy' ? 40 : diff === 'medium' ? 30 : 20, sc = 0, st = 0, cur = null;
+        $('arenaTitle').textContent = 'True / False Blitz — ' + s.title;
+        const tm = setInterval(() => {
+          tl--;
+          $('arenaStats').textContent = 'Time: ' + tl + 's | Score: ' + sc + ' | Streak: ' + st;
+          if (tl <= 0) {
+            clearInterval(tm);
+            lastChal = 'Player:' + sc + ':30s';
+            body.innerHTML = '';
+            const h = document.createElement('h3');
+            h.textContent = 'Time Up! Score: ' + sc + ' | Challenge Code: ' + lastChal;
+            body.appendChild(h);
+          }
+        }, 1000);
+        timers.push(tm);
+        const nxt = () => {
+          body.innerHTML = '';
+          const c = s.cards[Math.floor(Math.random() * s.cards.length)];
+          const match = Math.random() > 0.5;
+          const d = match ? c.d : s.cards[(s.cards.indexOf(c) + 1) % s.cards.length].d;
+          cur = (d === c.d);
+          const box = document.createElement('div');
+          box.className = 'card';
+          box.style.textAlign = 'center';
+          const t1 = document.createElement('div');
+          t1.style.cssText = 'font-size:1.3rem;font-weight:800;color:var(--navy)';
+          t1.textContent = c.t;
+          const eq = document.createElement('div');
+          eq.style.cssText = 'margin:8px 0;color:var(--muted)';
+          eq.textContent = 'equals';
+          const t2 = document.createElement('div');
+          t2.style.cssText = 'font-size:1.2rem;font-weight:600';
+          t2.textContent = d;
+          box.append(t1, eq, t2);
+          const row = document.createElement('div');
+          row.className = 'row';
+          row.style.justifyContent = 'center';
+          const bt = document.createElement('button'); bt.className = 'btn-green'; bt.textContent = 'TRUE';
+          const bf = document.createElement('button'); bf.className = 'btn-danger'; bf.textContent = 'FALSE';
+          bt.onclick = () => { if (cur) { st++; sc += 50 + st * 10; } else { st = 0; sc = Math.max(0, sc - 25); } nxt(); };
+          bf.onclick = () => { if (!cur) { st++; sc += 50 + st * 10; } else { st = 0; sc = Math.max(0, sc - 25); } nxt(); };
+          row.append(bt, bf);
+          body.append(box, row);
+        };
+        nxt();
+      }
+
+      if (m === 'gravity') {
+        let sc = 0, lv = 3, pos = 0, c = null;
+        const spd = diff === 'easy' ? 1.5 : diff === 'medium' ? 2.5 : 4;
+        $('arenaTitle').textContent = 'Gravity Drop — ' + s.title;
+        const spw = () => { c = s.cards[Math.floor(Math.random() * s.cards.length)]; pos = 0; };
+        spw();
+        const box = document.createElement('div');
+        box.style.cssText = 'position:relative;height:220px;background:#EEF3FA;border-radius:12px;overflow:hidden;border:2px solid var(--navy);margin-bottom:10px';
+        const ast = document.createElement('div');
+        ast.style.cssText = 'position:absolute;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 16px;border-radius:10px;border:2px solid var(--gold);font-weight:700';
+        box.appendChild(ast);
+        const gin = document.createElement('input');
+        gin.placeholder = 'Type the matching term and press Enter...';
+        body.append(box, gin);
+        gin.focus();
+        const lp = setInterval(() => {
+          pos += spd;
+          ast.style.top = pos + 'px';
+          ast.textContent = c.d;
+          $('arenaStats').textContent = 'Score: ' + sc + ' | Lives: ' + '♥'.repeat(lv);
+          if (pos >= 175) {
+            lv--;
+            if (lv <= 0) {
+              clearInterval(lp);
+              body.innerHTML = '';
+              const h = document.createElement('h3');
+              h.textContent = 'Game Over! Final Score: ' + sc;
+              body.appendChild(h);
+            } else {
+              spw();
             }
           }
-        }
-        drawSvg();
-        rafId = requestAnimationFrame(tick);
+        }, 80);
+        timers.push(lp);
+        gin.onkeydown = e => {
+          if (e.key === 'Enter' && gin.value.trim().toLowerCase() === c.t.toLowerCase()) {
+            sc += 100;
+            gin.value = '';
+            spw();
+          }
+        };
       }
 
-      rafId = requestAnimationFrame(tick);
-      state.cleanup = () => { if (rafId) cancelAnimationFrame(rafId); };
+      if (m === 'battle') {
+        let p1 = 0, p2 = 0;
+        $('arenaTitle').textContent = '2-Player Local Battle — ' + s.title;
+        $('arenaStats').textContent = 'First to 5 points wins!';
+        const rnd = () => {
+          body.innerHTML = '';
+          if (p1 >= 5 || p2 >= 5) {
+            const h = document.createElement('h2');
+            h.textContent = (p1 >= 5 ? 'Player 1' : 'Player 2') + ' Wins! (' + p1 + ' - ' + p2 + ')';
+            body.appendChild(h);
+            return;
+          }
+          const q = s.cards[Math.floor(Math.random() * s.cards.length)];
+          const w = s.cards[(s.cards.indexOf(q) + 1) % s.cards.length].d;
+          const opts = shuf([q.d, w]);
+          const clue = document.createElement('div');
+          clue.className = 'card';
+          clue.style.cssText = 'text-align:center;background:var(--navy);color:#fff;font-size:1.3rem;font-weight:800';
+          clue.textContent = 'CLUE: ' + q.t;
+          const g = document.createElement('div');
+          g.className = 'grid-2';
+          [1, 2].forEach(pl => {
+            const col = document.createElement('div');
+            col.className = 'card';
+            const h = document.createElement('h4');
+            h.textContent = 'Player ' + pl + ' (Score: ' + (pl === 1 ? p1 : p2) + ')';
+            col.appendChild(h);
+            opts.forEach(o => {
+              const bt = document.createElement('button');
+              bt.className = 'btn-outline';
+              bt.style.cssText = 'width:100%;margin-bottom:8px;text-align:left';
+              bt.textContent = o;
+              bt.onclick = () => {
+                if (o === q.d) { pl === 1 ? p1++ : p2++; }
+                else { pl === 1 ? p1 = Math.max(0, p1 - 1) : p2 = Math.max(0, p2 - 1); }
+                rnd();
+              };
+              col.appendChild(bt);
+            });
+            g.appendChild(col);
+          });
+          body.append(clue, g);
+        };
+        rnd();
+      }
     }
 
-    function renderBlitz(root, set) {
-      const initialSec = state.difficulty === "easy" ? 45 : state.difficulty === "medium" ? 30 : 20;
-      let timeLeft = initialSec;
-      let score = 0;
-      let streak = 0;
-      let pair = nextPair();
-
-      function nextPair() {
-        const base = set.cards[Math.floor(Math.random() * set.cards.length)];
-        const isTrue = Math.random() >= 0.5 || set.cards.length < 2;
-        if (isTrue) return { term: base.term, def: base.definition, isTrue: true };
-        const others = set.cards.filter(c => c.id !== base.id);
-        const decoy = others[Math.floor(Math.random() * others.length)];
-        return { term: base.term, def: decoy.definition, isTrue: false };
-      }
-
-      const timer = setInterval(() => {
-        if (timeLeft <= 0) return;
-        timeLeft = Math.max(0, timeLeft - 1);
-        draw();
-      }, 1000);
-      state.cleanup = () => clearInterval(timer);
-
-      function draw() {
-        if (timeLeft <= 0) {
-          clearInterval(timer);
-          root.innerHTML = `
-            <div class="section" style="text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;">
-              <div style="font-size:22px;font-weight:700;">Blitz Score: ${score}</div>
-              ${buildChallengeShareHtml({ set, mode: "blitz", score, timeSec: initialSec })}
-              <div role="button" tabindex="0" class="btn primary sm" id="bz-again">Play Blitz Again</div>
-            </div>
-          `;
-          document.getElementById("bz-again").onclick = () => renderBlitz(root, set);
-          return;
-        }
-
-        const pct = Math.round((timeLeft / initialSec) * 100);
-        root.innerHTML = `
-          <div class="section" style="display:flex;flex-direction:column;gap:12px;">
-            <div class="row">
-              <strong style="font-size:13px;">Time: ${timeLeft}s</strong>
-              <strong style="font-size:13px;">Streak: ${streak}</strong>
-              <strong style="font-size:13px;">Score: ${score}</strong>
-            </div>
-            <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
-            <div class="panel-box" style="text-align:center;padding:24px;">
-              <div style="font-size:18px;font-weight:700;">${esc(pair.term)}</div>
-              <span class="muted">matches</span>
-              <div style="font-size:15px;font-weight:500;">${esc(pair.def)}</div>
-            </div>
-            <div class="grid-2">
-              <div role="button" tabindex="0" class="btn lg" id="bz-false">False</div>
-              <div role="button" tabindex="0" class="btn primary lg" id="bz-true">True</div>
-            </div>
-          </div>
-        `;
-
-        document.getElementById("bz-false").onclick = () => guess(false);
-        document.getElementById("bz-true").onclick = () => guess(true);
-      }
-
-      function guess(val) {
-        if (timeLeft <= 0) return;
-        if (val === pair.isTrue) {
-          score += 10 + streak * 2;
-          streak++;
-        } else {
-          streak = 0;
-        }
-        pair = nextPair();
-        draw();
-      }
-      draw();
-    }
-
-    function renderTermsList(root, set) {
-      root.innerHTML = `
-        <div class="section">
-          <div class="row">
-            <strong style="font-size:14px;">All Terms &amp; Definitions (${set.cards.length})</strong>
-            <span class="badge">${esc(set.category)}</span>
-          </div>
-          <table>
-            <thead><tr><th>Term</th><th>Definition</th></tr></thead>
-            <tbody>
-              ${set.cards.map(c => '<tr><td><strong>' + esc(c.term) + '</strong></td><td>' + esc(c.definition) + '</td></tr>').join("")}
-            </tbody>
-          </table>
-        </div>
-      `;
-    }
-
-    render();
-  
-</script>
+    $('goHome').onclick = $('navHome').onclick = () => show('home');
+    $('navSets').onclick = $('btnHideSets').onclick = () => $('setsDrawer').classList.toggle('hidden');
+    $('navBoard').onclick = () => show('scoreboard');
+    $('navShare').onclick = () => show('share');
+    $('btnNew1').onclick = $('btnNew2').onclick = () => openCreator();
+    $('btnGen1').onclick = $('btnGen2').onclick = () => show('generator');
+    document.querySelectorAll('[data-back]').forEach(b => b.onclick = () => show('home'));
+    renderSets();
+  </script>
 </body>
 </html>
